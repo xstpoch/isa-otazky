@@ -1,7 +1,9 @@
 # ISA – otázky ke zkoušce
 
-Studijní stránka k předmětu ISA (Síťové aplikace a správa sítí): 183 otázek z okruhů ke zkoušce s vypracovanými odpověďmi, rozdělené do 13 témat, s filtry podle typu otázky, hledáním, režimem kartiček a odškrtáváním naučených otázek.
+Studijní stránka k předmětu ISA (Síťové aplikace a správa sítí): 186 otázek z okruhů ke zkoušce s vypracovanými odpověďmi, rozdělené do 13 témat, s filtry podle typu otázky, hledáním, režimem kartiček a odškrtáváním naučených otázek.
+
+Záložka „Ke zkoušce“ shrnuje, jak zkouška probíhá a jak odpovídat.
 
 Otevři `index.html` v prohlížeči, nebo stránku přes GitHub Pages.
 
-Podklady: Malá velká příručka sítí (moonyros, 2024) a Kuzník – Otázky od Matouška (2022). Odpovědi jsou přepsané a doplněné.
+Podklady: Malá velká příručka sítí (moonyros, 2024) a Kuzník – Otázky od Matouška (2022), doplněné o shrnutí poznámek z přednášek (zimní semestr 2026). Odpovědi jsou přepsané a doplněné.

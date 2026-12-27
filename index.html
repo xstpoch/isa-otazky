@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ISA otázky ke zkoušce</title>
-<meta name="claude:search" content="Studijní stránka k předmětu ISA (síťové aplikace a správa sítí): otázky z okruhů ke zkoušce s vypracovanými odpověďmi, rozdělené do 13 témat. Témata se proklikávají v postranním panelu, otázky lze filtrovat podle typu (teorie, srovnání, praktické, výpočet), hledat v nich, zkoušet se jako z kartiček a odškrtávat, co už umím. Připomíná studijní skripta nebo sbírku otázek s řešením.">
+<meta name="claude:search" content="Studijní stránka k předmětu ISA (síťové aplikace a správa sítí): otázky z okruhů ke zkoušce s vypracovanými odpověďmi, rozdělené do 13 témat. Témata se proklikávají v postranním panelu, otázky lze filtrovat podle typu (teorie, srovnání, praktické, výpočet), hledat v nich, zkoušet se jako z kartiček a odškrtávat, co už umím. Obsahuje i přehled, jak zkouška probíhá a jak má odpověď vypadat, a poznámky z přednášek u otázek. Připomíná studijní skripta nebo sbírku otázek s řešením.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -86,6 +86,17 @@ summary .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:cent
 .ans ul,.ans ol{padding-left:1.3em}
 .warn{background:var(--warnbg);color:var(--warnink);border-left:4px solid var(--coral);padding:10px 12px;border-radius:6px;margin:12px 0;font-size:15px}
 .warn::before{content:"Pozor na chybu ve zdroji: ";font-weight:600}
+.lect{background:var(--accbg);border-left:4px solid var(--acc);padding:10px 12px;border-radius:6px;margin:14px 0;font-size:15px}
+.lect b:first-child{color:var(--acc)}
+.tag.x{background:var(--coral);color:#2a0d07;font-weight:600}
+.tag.l{background:var(--accbg);color:var(--acc)}
+.ex{max-width:820px}.ex h3{font:700 22px/1.2 "Inter Tight",sans-serif;margin:32px 0 10px}
+.ex li{margin:5px 0}.ex table{border-collapse:collapse;width:100%;font-size:15px}
+.ex th,.ex td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}.ex th{background:var(--panel)}
+.lead{max-width:820px;margin:0 0 8px}
+#exq a{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;color:var(--ink);text-decoration:none}
+#exq a:hover{border-color:var(--acc)}#exq a b{color:var(--acc);margin-right:6px}
+[hidden]{display:none!important}
 .know{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:15px;cursor:pointer;min-height:44px}
 .know input{width:22px;height:22px;accent-color:var(--green)}
 .empty{padding:40px 0;color:var(--mute)}
@@ -108,8 +119,8 @@ summary .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:cent
 <header><div class="in">
  <div>
   <h1>ISA – otázky ke zkoušce s řešením</h1>
-  <p>Všechny okruhy ze dvou studijních materiálů (příručka moonyros a Kuzníkova příprava) sloučené do jedné sbírky. Otázky, které se v obou zdrojích opakovaly, jsou tu jen jednou, s odkazem na obě místa.</p>
-  <p class="note">Oba podklady odpovídají na oficiální seznam okruhů, konkrétní minulé termíny v nich nejsou. Proto je sbírka členěná podle témat a typu otázky.</p>
+  <p>Všechny okruhy ze dvou studijních materiálů (příručka moonyros a Kuzníkova příprava) sloučené do jedné sbírky a doplněné o poznámky z přednášek. Otázky, které se v obou zdrojích opakovaly, jsou tu jen jednou, s odkazem na obě místa.</p>
+  <p class="note"><a href="#zkouska" style="color:inherit;font-weight:600">Jak probíhá zkouška a jak odpovídat</a> – shrnutí z přednášek. Konkrétní zadání minulých termínů v podkladech nejsou, sbírka je proto členěná podle témat.</p>
  </div>
  <div class="stats">
   <div><b id="sQ">0</b><span>otázek</span></div>
@@ -122,7 +133,7 @@ summary .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:cent
 <div class="wrap">
  <nav id="nav" aria-label="Témata"></nav>
  <main>
-  <div class="tools">
+  <div class="tools" id="tools">
    <input id="q" type="search" placeholder="Hledat v otázkách i odpovědích…" aria-label="Hledat">
    <button class="btn" id="bOpen" type="button">Rozbalit vše</button>
    <button class="btn" id="bClose" type="button">Sbalit vše</button>
@@ -131,7 +142,56 @@ summary .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:cent
   <div class="chips" id="chips"></div>
   <div class="head"><h2 id="title">Všechna témata</h2><span id="count"></span></div>
   <div id="list"></div>
-  <p class="legend">Zdroje: <b>M x.y</b> = Malá velká příručka sítí (moonyros, 2024), kapitola.otázka · <b>K n</b> = Kuzník, Otázky od Matouška 2022, číslo otázky v kapitole. Štítek „oba zdroje“ = otázka byla v obou materiálech. Červené rámečky upozorňují na místa, kde zdroj uvádí chybu. Odpovědi jsou přepsané a doplněné, ne doslovně zkopírované. „Umím“ se ukládá jen v tomto prohlížeči.</p>
+  <div id="exam" hidden><p class="lead">Shrnutí toho, co vyučující říkali o zkoušce a o odpovědích na přednáškách v zimním semestru 2026. Vychází z automatických přepisů, takže <b>termíny a organizaci si ověř ve Studisu a na Moodlu</b>.</p>
+<div class="ex">
+<h3>Jak zkouška vypadá</h3>
+<table><tr><th></th><th>Písemná (řádný termín)</th><th>Ústní (předtermín a 2. opravný)</th></tr>
+<tr><td>Rozsah</td><td>6 otevřených otázek, 70 minut, tedy asi 10 minut na otázku včetně čtení</td><td>asi 20 minut na studenta</td></tr>
+<tr><td>Otázky</td><td>napsat, doplnit, nakreslit, definovat, spočítat; žádné zaškrtávání</td><td>široké téma, pak doplňující otázky na souvislosti s jinými službami</td></tr>
+<tr><td>Hodnocení</td><td>otázka má části bodované zvlášť, nápověda v zadání říká, co má odpověď obsahovat</td><td>rozhoduje porozumění, kreslit můžeš na tabuli</td></tr></table>
+<ul><li><b>Vezmi si:</b> propisku a fyzickou studentskou kartu. Občanka ani karta v mobilu nestačí. Papír dostaneš.</li>
+<li><b>Zakázané:</b> kalkulačka, telefon a jiná elektronika. Počítá se ručně.</li>
+<li><b>Pozdní příchod:</b> ke zkoušce tě nepustí.</li>
+<li><b>Termín podle přednášky:</b> řádný kolem 8. ledna, přihlašování do rána 4. ledna. Přihlásit se musíš sám, i na opravný termín.</li></ul>
+<h3>Jak má odpověď znít</h3>
+<ol><li><b>Přečti celé zadání</b> a odpověz přesně na něj. Správná odpověď na něco jiného body nedá.</li>
+<li><b>Napiš něco ke každému bodu</b> zadání, každý má vlastní body.</li>
+<li><b>Vysvětluj vlastními slovy.</b> Nejde o naučený slajd, ale o to umět popsat princip, porovnat, uvést příklad a zdůvodnit.</li>
+<li><b>Piš čitelně.</b> Co nejde přečíst, jako by nebylo.</li>
+<li><b>Hlídej jednotky:</b> bity a bajty, kb a Mb. Špatný řád nebo jednotka se neuzná. Zkontroluj, jestli je výsledek reálný.</li>
+<li><b>Vzorce si odvozuj,</b> neuč se je jen nazpaměť.</li></ol>
+<h3>Kostra odpovědi na „popište službu X“</h3>
+<ol><li><b>Účel a architektura:</b> kdo je klient, kdo server, další prvky.</li>
+<li><b>Protokol:</b> vrstva, transportní protokol a port, hlavička a tělo, základní příkazy.</li>
+<li><b>Adresování:</b> čím se identifikuje uživatel, objekt nebo data.</li>
+<li><b>Jak klient najde server:</b> obvykle přes DNS (MX, SRV, NAPTR).</li>
+<li><b>Bezpečnost:</b> autentizace, šifrování, integrita. U každého ano nebo ne, čím a proč.</li>
+<li><b>Klíče:</b> jak se domluví a jak se ověří jejich pravost.</li>
+<li><b>Rizika a příklad:</b> co se stane při podvržení, ukázka dat nebo komunikace.</li></ol>
+<h3>Otázky, které zazněly v souvislosti se zkouškou</h3>
+<div id="exq"></div>
+<p>Vyučující navíc odkazoval na <b>příklady témat ke zkoušce na Moodlu</b>. Projdi je jako první, podle něj se z nich ptá.</p>
+<h3>Chyby, na které upozorňovali</h3>
+<ul>
+<li>IP adresa je jen v IP hlavičce, ne v TCP ani v aplikační zprávě.</li>
+<li>MAC adresu vzdáleného cíle nezjistíš, platí jen k prvnímu směrovači.</li>
+<li>MX, NS ani CNAME nevrací IP adresu. Tu vrací jen A a AAAA.</li>
+<li>Kořenový server DNS rekurzi nedělá.</li>
+<li>Broadcast a multicast běží jen nad UDP.</li>
+<li>Soukromý klíč se nikdy neposílá ani nevyměňuje.</li>
+<li>Autentizace a integrita nešifrují. Kódování není šifrování.</li>
+<li>HMAC nezajistí nepopiratelnost, klíč znají obě strany.</li>
+<li>Směrovací protokoly a DNSSEC nešifrují, protože chráněná data jsou veřejná.</li>
+<li>TLS nechrání zprávu uloženou na serveru, jen přenos.</li>
+<li>OSPF a EIGRP jsou přímo nad IP. RIP, BGP, SNMP, Syslog a NetFlow jsou na aplikační vrstvě.</li>
+<li>SNMP sleduje objekty, ne zařízení, a databáze MIB nemá historii.</li>
+<li>Rychlost bez jednotky, nebo sečtené bity s bajty.</li></ul>
+<h3>Zkratky: co to je, kde to je, k čemu to je</h3>
+<p>Rozepsat zkratku písmeno po písmenu nemusíš. Musíš vědět, na jaké vrstvě pracuje a k čemu slouží, a neplést si podobné, třeba SMTP a SNMP.</p>
+<div class="scroll"><table id="abbr"><tr><th>Zkratka</th><th>Vrstva / místo</th><th>K čemu slouží</th></tr></table></div>
+</div>
+</div>
+  <p class="legend">Zdroje: <b>M x.y</b> = Malá velká příručka sítí (moonyros, 2024), kapitola.otázka · <b>P d. m.</b> = otázka doplněná podle přednášky z daného dne · <b>K n</b> = Kuzník, Otázky od Matouška 2022, číslo otázky v kapitole. Štítek „oba zdroje“ = otázka byla v obou materiálech. Zelené rámečky „Z přednášky“ shrnují, co vyučující zdůraznili; vychází z automatických přepisů. Štítek „zmíněno ke zkoušce“ neznamená, že otázka určitě padne. Červené rámečky upozorňují na místa, kde zdroj uvádí chybu. Odpovědi jsou přepsané a doplněné, ne doslovně zkopírované. „Umím“ se ukládá jen v tomto prohlížeči.</p>
  </main>
 </div>
 
@@ -2087,6 +2147,150 @@ policy-map WAN
 ]});
 
 </script>
+<script>
+{
+const add=(t,q)=>DATA.find(d=>d.id===t).qs.push(q);
+add('arch',{q:'Co mají síťové služby společného? U DNS, e‑mailu, SIP, LDAP, SNMP a webu určete klienta, server, protokol, identifikátor a způsob, jak klient najde správný server.', t:['srovnani'], s:['P 11. 12.'], a:`
+<p>Každá síťová služba má stejnou stavbu: <b>klient</b> (žádá), <b>server</b> (zpracovává), <b>aplikační protokol</b> (příkazy a formát zpráv), <b>data</b> a <b>adresování</b> (jak pojmenuji to, co chci). Služba umí jen to, na co má její protokol příkaz.</p>
+<table><tr><th>Služba</th><th>Klient → server</th><th>Protokol, port</th><th>Co identifikuji</th><th>Jak najdu server</th></tr>
+<tr><td>DNS</td><td>resolver → DNS server</td><td>DNS, UDP/TCP 53</td><td>doménové jméno + typ záznamu</td><td>lokální server z DHCP nebo ručně; dál od kořene</td></tr>
+<tr><td>E‑mail</td><td>MUA → MTA → MTA</td><td>SMTP 25/587, IMAP 143, POP3 110</td><td>user@domena</td><td>odchozí server z nastavení klienta, cílový přes <b>MX</b></td></tr>
+<tr><td>SIP</td><td>telefon → ústředna/proxy</td><td>SIP, UDP/TCP 5060</td><td>sip:user@domena</td><td><b>NAPTR → SRV → A</b>, pak lokalizační databáze</td></tr>
+<tr><td>LDAP</td><td>klient → adresářový server</td><td>LDAP, TCP 389</td><td>DN (distinguished name)</td><td><b>SRV</b> <code>_ldap._tcp.domena</code></td></tr>
+<tr><td>SNMP</td><td>NMS → agent</td><td>SNMP, UDP 161 (trap 162)</td><td>OID objektu</td><td>IP adresa zařízení v konfiguraci NMS</td></tr>
+<tr><td>Web</td><td>prohlížeč → webový server</td><td>HTTP(S), TCP 80/443</td><td>URL</td><td>A/AAAA záznam jména z URL</td></tr></table>
+<p><b>Rozdíl proti peer‑to‑peer:</b> u klient–server vím, který server je za informaci odpovědný, takže záporná odpověď znamená, že informace neexistuje. V P2P síti má uzel jen omezený pohled a záporná odpověď jistotu nedává.</p>`});
+add('sec',{q:'Porovnejte zabezpečení jednotlivých služeb (802.1X, směrovací protokoly, IPsec, TLS, DNS, SIP/RTP, e‑mail, SNMP): co zajišťuje, jaký typ kryptografie používá, jak se řeší klíče a kam až sahá.', t:['srovnani'], s:['P 9. 10.','P 11. 12.'], a:`
+<table><tr><th>Služba</th><th>Co zajišťuje</th><th>Kryptografie a klíče</th><th>Dosah</th></tr>
+<tr><td>802.1X (L2)</td><td>autentizaci k portu / Wi‑Fi</td><td>EAP, ověření přes RADIUS a často LDAP</td><td>stanice ↔ switch/AP</td></tr>
+<tr><td>Směrování (OSPF, RIP, EIGRP)</td><td>autentizaci a integritu, <b>ne šifrování</b></td><td>symetrická, HMAC; heslo zadá správce ručně na obou směrovačích, žádný handshake</td><td>sousední směrovače</td></tr>
+<tr><td>IPsec (L3)</td><td>AH: autentizace a integrita; ESP: i šifrování</td><td>symetrické klíče dohodnuté přes IKE (Diffie‑Hellman)</td><td>mezi dvěma stanicemi/branami, pro <b>všechny aplikace</b></td></tr>
+<tr><td>TLS</td><td>šifrování, integritu, autentizaci serveru</td><td>asymetrická pro ověření a domluvu klíče, pak symetrická; certifikáty CA</td><td>TLS klient ↔ TLS server, pro <b>každou aplikaci zvlášť</b></td></tr>
+<tr><td>DNSSEC</td><td>pravost a integritu záznamů, <b>ne šifrování</b></td><td>asymetrická (ZSK, KSK); místo CA řetězec důvěry od kořene</td><td>od podepsané zóny k validujícímu resolveru</td></tr>
+<tr><td>SIP</td><td>základ: jen autentizaci uživatele</td><td>symetrická – hash ze sdíleného hesla; dál TLS</td><td>telefon ↔ ústředna</td></tr>
+<tr><td>RTP</td><td>základ: nic; SRTP: šifrování a integritu</td><td>symetrická, klíče se musí vyměnit při signalizaci</td><td>jen pokud ho podporují obě strany</td></tr>
+<tr><td>E‑mail</td><td>SPF: oprávnění serveru; DKIM: podpis domény; PGP, S/MIME: podpis a šifrování obsahu</td><td>DKIM asymetrická (veřejný klíč v DNS TXT); PGP kombinuje obě</td><td>TLS jen jeden úsek; PGP, S/MIME <b>od odesílatele k příjemci</b></td></tr>
+<tr><td>SNMP</td><td>v1/v2c: jen community string v otevřené podobě; v3: autentizaci a šifrování</td><td>symetrická</td><td>NMS ↔ agent</td></tr></table>
+<p><b>Jak odpovídat:</b> u každého zabezpečení řekni (1) co zajišťuje, (2) jaká kryptografie, (3) jak se dostanou klíče k oběma stranám a jak se ověří, (4) odkud kam chrání a (5) co se stane bez něj.</p>
+<p><b>Proč některé služby nešifrují:</b> směrovací informace i záznamy DNS jsou veřejné. Není potřeba je skrývat, ale nesmí je nikdo podvrhnout.</p>`});
+add('qos',{q:'Výstupní linka má 100 Mb/s a váhové fronty mají váhy 5, 3 a 2. Jakou rychlostí se obsluhuje fronta s váhou 2 a jaké je její maximální zpoždění, má‑li velikost 50 kB? Jak by to vyšlo u FIFO, prioritních a cyklických front?', t:['vypocet'], s:['P 4. 12.'], a:`
+<p><b>Váhová fronta:</b> rychlost = R · w / Σw = 100 · 2 / (5+3+2) = <b>20 Mb/s</b>.</p>
+<p>Zpoždění = velikost fronty / rychlost. Nejdřív převod: 50 kB = 50 000 · 8 = 400 000 b. D = 400 000 / 20 000 000 = 0,02 s = <b>20 ms</b>.</p>
+<table><tr><th>Typ fronty</th><th>Rychlost obsluhy</th><th>Max. zpoždění (fronta 50 kB)</th></tr>
+<tr><td>FIFO</td><td>R = 100 Mb/s</td><td>B / R = 4 ms</td></tr>
+<tr><td>Prioritní – nejvyšší třída</td><td>R = 100 Mb/s</td><td>B / R = 4 ms (plus dokončení právě vysílaného paketu)</td></tr>
+<tr><td>Prioritní – nižší třídy</td><td><b>nelze určit</b></td><td><b>nelze určit</b> – hrozí vyhladovění</td></tr>
+<tr><td>Cyklické, 3 fronty</td><td>R / n = 33,3 Mb/s</td><td>B / (R/n) = 12 ms</td></tr>
+<tr><td>Váhové, w = 2 z 10</td><td>20 Mb/s</td><td>20 ms</td></tr></table>
+<p><b>Kontrola jednotkami:</b> b / (b/s) = s. Vyjde‑li zpoždění v jiných jednotkách než v sekundách, je vzorec špatně. Rychlosti cyklických a váhových front jsou minimální: když jsou jiné fronty prázdné, obsluhuje se rychleji.</p>`});
+}
+
+</script>
+<script>
+// p:2 = vyučující výslovně zmínil v souvislosti se zkouškou, p:1 = zdůraznil na přednášce
+const NOTES={
+'arch-1':{p:1,h:'Máš vědět, na které vrstvě která služba pracuje. Pozor na <b>směrovací protokoly</b>: OSPF a EIGRP jsou zapouzdřené přímo v IP, kdežto RIP a BGP jsou aplikační protokoly. SNMP, Syslog i NetFlow jsou také na aplikační vrstvě. IP vrstva spojuje dvě zařízení, transportní dvě aplikace.'},
+'arch-2':{p:2,h:'Příklad zapouzdření zazněl jako součást ukázkové zkouškové otázky. Umět nakreslit: Ethernet | IP | TCP/UDP | aplikační data. Mezi vrstvy může přibýt TLS nebo tunel. Aplikační data tvoří aplikace, TCP a IP řeší operační systém, rámec síťová karta.'},
+'arch-3':{p:1,h:'Častá chyba: <b>IP adresy jsou jen v IP hlavičce</b>, ne v TCP ani v aplikační hlavičce. Uveď velikosti: MAC 48 b, IPv4 32 b, IPv6 128 b, port 16 b. Zařízení může mít víc IP adres, protože adresa patří rozhraní.'},
+'arch-4':{p:1,h:'Směrování neber jen jako L3. Vyučující ho chápe obecně jako hledání cesty ke zdroji, i na aplikační vrstvě (MX u pošty, SRV a NAPTR u SIP).'},
+'arch-5':{p:1,h:'Vysvětli hlavně, <b>jak klient zjistí, na koho se má obrátit</b>: DNS server z DHCP, pošta přes MX, SIP přes NAPTR a SRV, LDAP přes SRV.'},
+'arch-6':{p:2,h:'Ukázková otázka k písemce: popsat mapování adres u unicastu (ARP i NDP), <b>kde se výsledek ukládá</b> a přidat příklad zapouzdření. Neodpovídej jen na ARP. Broadcast se mapuje na konstantu FF:FF:FF:FF:FF:FF, multicast se vypočítá.'},
+'arch-8':{p:1,h:'Bylo i v kvízu na poslední přednášce (prefix /22, tedy blok 4 ve třetím oktetu). Kalkulačka u zkoušky není, trénuj na papíře.'},
+'arch-10':{p:1,h:'IPv6 <b>není upgrade IPv4</b>, ale jiný, nekompatibilní protokol: jiný formát hlavičky, jiné adresování i směrovací protokoly. Broadcast nemá.'},
+'arch-11':{p:1,h:'Vysvětli, k čemu tabulka slouží, jak vzniká a že záznamy expirují. Přidej riziko: podvržený ARP záznam přesměruje provoz na útočníka. MAC adresu vzdáleného cíle se nikdy nedozvíš, platí jen k prvnímu směrovači.'},
+'arch-12':{p:1,h:'Doporučený postup hledání chyby: ping na loopback a vlastní adresu → brána → zařízení mimo síť → doménové jméno (ověří DNS) → ověřit samotnou službu.'},
+'arch-13':{p:1,h:'Vypsat adresy, směrovací a ARP tabulku, běžící služby a otevřené porty patří podle vyučujícího k úplnému základu předmětu.'},
+'arch-14':{p:1,h:'Úspěšný ping říká jen to, že funguje IP vrstva. Běh služby se musí ověřit zvlášť. <br><b>Rozpor:</b> na přednášce zaznělo, že i na TCP požadavek na zavřený port přijde ICMP. Standardní chování TCP je segment <b>RST</b> („connection refused“); ICMP Port Unreachable se posílá u UDP.'},
+'arch-15':{p:2,h:'Vyučující řekl, že se na to může zeptat. Bez ICMPv6 v IPv6 nefunguje: 1) zjištění MAC adres (NS/NA místo ARP), 2) správa multicastových skupin (MLD místo IGMP), 3) konfigurace adres (RS/RA) a detekce duplicit.'},
+'prog-1':{p:1,h:'Protokol má syntaxi (popis gramatikou, ABNF), sémantiku (většinou slovně) a stavy (automat). Zmiň, že služba neudělá nic, na co protokol nemá příkaz.'},
+'prog-3':{p:1,h:'Server musí běžet dřív, než přijde požadavek: buď běží trvale, nebo ho spustí démon typu inetd. Serveru je jedno, v čem je klient napsaný, důležitý je jen protokol.'},
+'prog-4':{p:1,h:'Vyučující se opakovaně ptal, <b>odkud se která adresa bere</b>: cílové jméno zadá uživatel, IP z DNS; cílový port doplní aplikace; zdrojový port přidělí OS; zdrojová IP je z rozhraní (ručně/DHCP); zdrojová MAC z karty; cílová MAC z ARP/NDP. Broadcast a multicast jen přes UDP.'},
+'prog-6':{p:1,h:'Nebude se ptát na triviality typu „co dělá accept“. Chce, abys věděl, <b>z čeho aplikaci postavit</b> a čím se liší klient, server, TCP a UDP. <code>accept</code> vrací nový socket pro daného klienta, <code>listen</code> jen vytvoří frontu. Vždy kontroluj návratové hodnoty.'},
+'prog-7':{p:1,h:'Umět vysvětlit rozdíl: iterativní server obslouží klienty postupně, konkurentní vytvoří přes <code>fork()</code> kopii procesu s vlastní pamětí a rodič čeká na dalšího klienta.'},
+'prog-8':{p:1,h:'Klient bez <code>connect()</code> se nedozví, že server neběží, a může čekat donekonečna. Řešení: timeout, nebo spojovaná schránka.'},
+'prog-9':{p:1,h:'Rozebíráno podrobně. Klienty rozlišíš podle zdrojové adresy a portu. Problém je, že další paket od klienta jde zase na původní port, tedy k rodiči. Řešení: 1) jeden dotaz = jeden paket (DNS, při větších datech přejde na TCP), 2) změna portu (TFTP). Konec komunikace: zpráva v aplikaci, nebo timeout.'},
+'prog-12':{p:1,h:'Název je zavádějící: <b>žádné spojení nevzniká</b>. <code>connect()</code> jen umožní schránce hlásit chyby z ICMP. Je to záležitost klienta. Podle přednášky se pak používá read/write (send/recv) místo sendto.'},
+'prog-13':{p:1,h:'Vysvětli důvod: nevím, jaký procesor má druhá strana. Číslo portu bez převodu by si vyložila jinak a spojení by šlo na jiný port.'},
+'mcast-2':{p:1,h:'Mapování si musíš pamatovat, výběr z možností v písemce nebude. Podle vyučujícího to není klíčová znalost, ale <b>hodí se na áčko</b>. Prefixy: IPv4 01:00:5E, IPv6 33:33.'},
+'mcast-3':{p:1,h:'Join může poslat každá stanice, takže samotný multicast příjemce neomezí. K omezení slouží TTL a rozsah, k utajení šifrování.'},
+'mcast-4':{p:1,h:'MLD je varianta IGMP pro IPv6 a jeho zprávy jsou <b>součástí ICMPv6</b>. Tohle spojení chce vyučující slyšet.'},
+'mcast-5':{p:1,h:'Vysílač začne posílat, aniž by věděl, jestli někdo poslouchá. Když nikdo zájem nemá, první switch (se snoopingem) nebo směrovač data zahodí.'},
+'mcast-8':{p:1,h:'TCP nejde použít, protože spojení nelze navázat s N stanicemi. Zmiň i zátěž broadcastu: každá stanice ho musí zpracovat, i když o něj nestojí.'},
+'mcast-11':{p:1,h:'Bez určení směru zachytí filtr <code>port 53</code> dotazy i odpovědi. K zachytávání jsou potřeba práva správce.'},
+'mcast-12':{p:1,h:'Na přednášce byl příklad: ARP dotaz na všechny adresy podsítě = sken sítě, aktivní stanice odpoví svou MAC.'},
+'sec-2':{p:1,h:'Drž se struktury: požadavek → technologie → <b>kam až sahá</b>. Autentizace a integrita data <b>nešifrují</b>. Nepopiratelnost nejde zajistit sdíleným klíčem.'},
+'sec-3':{p:1,h:'Pozor na pojmy: <b>kódování není šifrování</b>. Bezpečnost je v klíči, ne v utajení algoritmu. Symetrická: n uživatelů = klíč pro každou dvojici. Asymetrická: problém je ověřit pravost veřejného klíče. V praxi se kombinují.'},
+'sec-4':{p:1,h:'Častá chyba studentů: <b>soukromé klíče se nikdy nevyměňují</b>. Symetrický klíč se domluví asymetrickou kryptografií nebo přes Diffie‑Hellman.'},
+'sec-5':{p:1,h:'Oba klíče vznikají zároveň u jednoho vlastníka. Šifruji <b>veřejným klíčem příjemce</b>, podepisuji <b>svým soukromým klíčem</b>.'},
+'sec-6':{p:1,h:'Kryptografický (klíčovaný) hash = hash + sdílené heslo, tedy HMAC. Zajistí integritu a autentizaci. Nezajistí důvěrnost ani nepopiratelnost, protože klíč znají obě strany. Bylo i v kvízu.'},
+'sec-7':{p:1,h:'V tomto předmětu: MD5 a SHA‑1 jsou <b>hašovací funkce</b>, teprve s heslem jde o <b>klíčovaný/kryptografický hash</b> (HMAC). Obyčejný hash nestačí, útočník změní data i hash. V jiné literatuře se „kryptografická hašovací funkce“ říká i samotnému SHA, proto pojem v odpovědi vysvětli.'},
+'sec-8':{p:1,h:'Definice, kterou chce slyšet: <b>hash zprávy zašifrovaný (podepsaný) soukromým klíčem</b>. Podpis je vázaný na data, takže pro každý dokument je jiný, na rozdíl od podpisu rukou. Data nešifruje.'},
+'sec-9':{p:1,h:'Hlavní obsah: <b>veřejný klíč</b>, komu patří, doba platnosti, sériové číslo, kdo ho vydal a podpis CA. Podle vyučujícího v tom bývá velké nepochopení: certifikát není soukromý klíč ani podpis uživatele.'},
+'sec-10':{p:1,h:'Podstata: obě strany získají stejný klíč, aniž by ho poslaly, a z odposlechnutých veřejných hodnot ho nelze zjistit.'},
+'sec-11':{p:1,h:'Popiš, co udělá klient (nabídne šifrovací sady) a co server (vybere, nebo odmítne). TLS chrání jen úsek mezi TLS klientem a TLS serverem. Neověřený certifikát = možný útok man in the middle.'},
+'sec-12':{p:1,h:'Srovnej s TLS: IPsec chrání <b>všechny aplikace</b> mezi dvěma body, TLS každou aplikaci zvlášť. Překlad adres (NAT) dělá IPsecu problém.'},
+'sec-15':{p:1,h:'Proč se nešifruje: směrovací informace není tajná, jen se nesmí podvrhnout. Je tu symetrická kryptografie a <b>žádný handshake</b>, heslo zadá správce na obou stranách.'},
+'dns-6':{p:1,h:'Vyučující označil za to hlavní, co je třeba u DNS pochopit. Rekurzivní = „vyřeš to za mě“, iterativní = server vrátí odkaz na další. <b>Kořenový server odpovídá jen iterativně</b>.'},
+'dns-9':{p:2,h:'Podle přednášky se na to určitě zeptají. Bezpečně znát: <b>A, AAAA, NS, MX, SOA, CNAME</b>, navíc PTR a TXT.'},
+'dns-10':{p:2,h:'Nejdůrazněji zdůrazněná věc celé přednášky: <b>IP adresa je jen v záznamu A nebo AAAA</b>. MX, NS i CNAME ukazují vždy na doménové jméno. U SOA zmiň sériové číslo: když ho po změně nezvýšíš, ostatní servery si zónu nestáhnou a odpovědi budou nekonzistentní.'},
+'dns-11':{p:1,h:'V MX ani NS nesmí být IP adresa. V e‑mailu správce v SOA se zavináč píše jako tečka. Reverzní záznamy: in-addr.arpa, ip6.arpa.'},
+'dns-13':{p:1,h:'Rozhoduje <b>sériové číslo v SOA</b>: sekundární servery ho porovnají a při vyšším čísle si zónu stáhnou.'},
+'dns-16':{p:1,h:'DNSSEC řeší integritu, ne soukromí. Místo certifikačních autorit používá řetězec důvěry od kořene.'},
+'mail-1':{p:1,h:'Vyučující říká, že je to jedna služba, ale <b>víc protokolů a serverů</b>. Vysvětli, proč klient neposílá poštu rovnou cílovému serveru, ale přes svůj odchozí server.'},
+'mail-2':{p:1,h:'Názvy všech hlaviček znát nemusíš, ale máš vědět, co se z nich dá zjistit: čas, Message‑ID, cestu přes servery (Received), výsledky SPF a DKIM a typ obsahu.'},
+'mail-4':{p:1,h:'Hlavní nevýhoda POP3: poštu máš uloženou na jednom zařízení a ke schránce se připojí jen jeden klient. IMAP třídí a ukládá poštu na serveru.'},
+'mail-9':{p:1,h:'Vždy řekni <b>dosah</b>: TLS chrání jen jeden úsek a na serveru je zpráva čitelná. Celou cestu včetně uložení chrání jen PGP nebo S/MIME. <br><b>Upřesnění:</b> na přednášce zaznělo, že mezi servery se nešifruje. Dnes se tam běžně používá STARTTLS, není ale zaručený.'},
+'mail-10':{p:1,h:'SPF <b>nic nepodepisuje</b>, jen v DNS (TXT) říká, které servery smí posílat za doménu. DKIM je podpis odesílající domény v hlavičce, veřejný klíč je v DNS (TXT). Kontrolu dělá přijímající server.'},
+'ldap-1':{p:2,h:'Zaznělo jako příklad <b>ústní otázky</b>: popište LDAP – uspořádání, komunikaci, použití. Doplňující otázky: jak souvisí s jinými službami a kde se používá podobný formát (ASN.1/BER jako u SNMP). Pozor, „adresářová služba“ není souborový systém Unixu.'},
+'ldap-2':{p:2,h:'Součást příkladu ústní otázky. Zdůrazni rozdíl proti relační databázi: strom záznamů s atributy, žádné tabulky. Srovnej identifikaci: DN v LDAP, OID ve SNMP, doménové jméno v DNS.'},
+'ldap-5':{p:1,h:'Kostra: <b>bind → search → unbind</b>. Dál add, delete, modify, modify DN, compare. Příkazy odvodíš z toho, co má adresář umět.'},
+'ldap-6':{p:1,h:'Přes záznam <b>SRV</b> (ne TXT): <code>_ldap._tcp.domena</code> vrátí jméno serveru a port 389.'},
+'ldap-7':{p:1,h:'Stejné kódování BER (typ, délka, hodnota) jako SNMP. Na takové souvislosti se vyučující u ústní zkoušky ptá.'},
+'ldap-11':{p:1,h:'Postup z přednášky: server uživatele nejdřív vyhledá (search) a pak zkusí <b>bind</b> s jeho heslem. Když projde, je ověřený.'},
+'voip-5':{p:1,h:'Čísla k zapamatování: doporučené zpoždění <b>do 150 ms</b>, nad <b>400 ms</b> je hovor nepoužitelný. Ztracené pakety se znovu neposílají.'},
+'voip-6':{p:1,h:'Bez registrace můžeš volat, ale nikdo se nedovolá tobě. Lokalizační databáze spojuje user URI s device URI (IP a port).'},
+'voip-8':{p:1,h:'Při registraci se neposílá heslo, ale <b>hash</b>, tedy symetrická kryptografie se sdíleným heslem. INVITE se potvrzuje 200 OK a následně ACK.'},
+'voip-10':{p:1,h:'RTP běží nad UDP, ale je to aplikační protokol. Důležité položky: typ kodeku (payload type), sekvenční číslo, časová značka. Každý směr a každé médium má vlastní proud: hovor s videem = 4 proudy.'},
+'voip-14':{p:1,h:'Vysvětli čísla: pásmo 4 kHz → podle Shannona dvojnásobek, 8 kHz (vzorek každých 125 µs) × 8 b = 64 kb/s.'},
+'voip-16':{p:2,h:'Počítáno na přednášce a 87 kb/s zmínil znovu, když mluvil o výpočtech u zkoušky. Postup: 64 kb/s = 8 kB/s; 50 paketů/s → 160 B hlasu; + 58 B režie = 218 B; × 8 × 50 = <b>87,2 kb/s</b> pro <b>jeden směr</b>. Kontrola: výsledek musí být vyšší než 64 kb/s. Nesčítej bity s bajty.'},
+'voip-17':{p:1,h:'SIP ani RTP samy nic nešifrují. SRTP funguje jen tehdy, když ho podporují <b>oba</b> telefony a vymění si klíče.'},
+'mgmt-4':{p:1,h:'Umět říct, kdy se která zpráva pošle: neběžící služba (port unreachable), chybějící cesta (network unreachable), TTL 0 (time exceeded, traceroute). Rizika: Redirect umožní man in the middle, ping sken sítě.'},
+'mgmt-5':{p:2,h:'Vyučující výslovně řekl, že se na to může zeptat. Tři nezbytné funkce: náhrada ARP (NS/NA), náhrada IGMP (MLD), konfigurace adres (RS/RA) včetně detekce duplicit.'},
+'mgmt-6':{p:2,h:'Ukázková otázka k písemce: <b>architektura SNMP a přenosový protokol</b>. Ptá‑li se na protokol, musíš popsat i příkazy a formát. Upřesnění, na kterém trvá: SNMP sleduje <b>objekty</b>, ne „zařízení“.'},
+'mgmt-7':{p:1,h:'Databáze MIB <b>nemá historii</b>, drží jen aktuální hodnotu. Historii si musí ukládat NMS.'},
+'mgmt-8':{p:1,h:'Rozliš standardní a proprietární MIB. MIB je jmenný prostor objektů, podobně jako strom jmen v DNS.'},
+'mgmt-11':{p:2,h:'Patří k ukázkové otázce na SNMP. Nejčastější zprávy: Get, GetNext, GetBulk, Response, Set, Trap. Zpráva = verze + community string + data (PDU), kódování BER.'},
+'mgmt-12':{p:1,h:'Community string ve v1 a v2c se posílá v otevřené podobě. Autentizaci a šifrování umí až v3.'},
+'mgmt-13':{p:1,h:'SNMP je aktivní: na co se nezeptám, to nevím. Trap to zrychlí, ale když spadne jediné rozhraní, nemá kudy odejít. Krátké špičky mezi dotazy neuvidíš.'},
+'mgmt-14':{p:1,h:'SNMP = stav uvnitř zařízení, NetFlow = provoz na lince. Z NetFlow nezjistíš vytížení procesoru, ze SNMP zase kdo s kým komunikoval.'},
+'netflow-1':{p:1,h:'Přímo řečeno, co si zapamatovat: <b>pětice</b> (zdrojová a cílová IP, zdrojový a cílový port, protokol), případně <b>sedmice</b> (+ rozhraní a ToS). Tok je jednosměrný, odpověď serveru je jiný tok.'},
+'netflow-2':{p:1,h:'Exportér vytváří záznamy a posílá je, <b>kolektor</b> je přijímá a ukládá. Data mezi nimi nese protokol NetFlow.'},
+'netflow-3':{p:1,h:'Kdy se záznam exportuje: konec TCP spojení (FIN, RST), neaktivní časovač, aktivní časovač, případně plná cache.'},
+'netflow-4':{p:1,h:'Vysvětli <b>důvod</b>: neaktivní časovač pozná konec toku u UDP, aktivní rozdělí dlouhý tok, aby ho kolektor viděl průběžně, a ne až po týdnu. Časté špatné zdůvodnění: dlouhý tok nezabírá v cache víc místa.'},
+'netflow-5':{p:1,h:'Vzorkování šetří hlavně směrovač. Podle přednášky 1:100 sníží zátěž zhruba o 50–70 %. Při pravidelném výběru můžou krátké toky uniknout, náhodný výběr to zmírní.'},
+'netflow-8':{p:1,h:'Podstata rozdílu: v5 má pevné položky, v9 a IPFIX používají <b>šablony</b> (jaké položky a jak dlouhé), takže jdou rozšiřovat.'},
+'log-1':{p:1,h:'Hlavní argument: každé zařízení hlásí událost podle svých hodin. Bez synchronizace nejdou události z různých zařízení seřadit.'},
+'log-2':{p:1,h:'Čas se nemění skokem, ale hodiny se postupně zrychlí nebo zpomalí. Skok do minulosti by rozbil programy, které měří trvání. Přesnost přes internet je v milisekundách.'},
+'log-3':{p:1,h:'Uveď <b>předpoklad symetrické cesty</b>. Když se cesta tam a zpět liší, posun vyjde nepřesně, protože se počítá s polovinou doby.'},
+'log-6':{p:1,h:'Výpočet PRI = facility × 8 + severity. Příklady z přednášky: 38 = 4·8+6 (auth, info), 46 = 5·8+6, 189 = 23·8+5 (local7, notice).'},
+'log-7':{p:1,h:'Z kvízu: v logu <b>DHCP</b> je MAC a IP adresa, v logu <b>RADIUS</b> MAC a login, IP adresa ne. Spojením obou zjistíš, kdo měl jakou IP.'},
+'log-8':{p:1,h:'Typické použití, které chtěl slyšet: stahování a zálohování konfigurací síťových prvků.'},
+'log-9':{p:1,h:'Oblíbené srovnání, v souhrnné přednášce ho vyučující prošel celé: <b>SNMP → objekty</b> (stav zařízení), <b>NetFlow → záznamy</b> o tocích, <b>Syslog → události</b> aplikací a OS. U každého uveď příklad dat a jak se doplňují.'},
+'qos-2':{p:1,h:'Regulace rychlosti je jedna věc, prioritizace druhá. V praxi se kombinují: fronty určí pořadí, shaping nebo policing rychlost.'},
+'qos-3':{p:2,h:'Podle přednášky se příklad tohoto typu může objevit v písemce. Nauč se rychlost i zpoždění pro každý typ fronty. Názvosloví: rychlost <b>výstupní linky</b>. U nižších tříd prioritních front rychlost ani zpoždění <b>nelze určit</b>. Procvič na poslední otázce kapitoly.<br><b>Pozn.:</b> při plné frontě směrovač podle přednášky pošle ICMP. Zřejmě šlo o Source Quench, který je dnes zrušený.'},
+'qos-5':{p:1,h:'S frontou jde o shaping, s nulovou frontou o <b>policing</b>. Přesně tuhle úvahu na přednášce chtěl.'},
+'qos-7':{p:1,h:'Rozdíl proti tekoucímu vědru: zásobník si „pamatuje“ nevyužité pásmo, a proto povolí shluk do velikosti CBS. Dlouhodobě drží rychlost CIR.'},
+'qos-10':{p:1,h:'Omezení, která chtěl slyšet: režie domluvy předem, RSVP nemá autentizaci, takže jde zneužít, a proto se hodí jen do sítě <b>pod jednou správou</b>. Při změně cesty se musí rezervovat znovu.'},
+'qos-11':{p:1,h:'Rezervaci řídí <b>přijímající stanice</b> a posílá ji směrem ke zdroji. U více příjemců se požadavky cestou slučují.'},
+'qos-12':{p:2,h:'Padlo jako příklad otázky u zkoušky. Klíčová úvaha: klasifikuje a značí <b>hraniční směrovač</b>, protože stanice by si mohla dát lepší třídu sama. Vnitřní směrovače jen čtou značku. DSCP má 6 bitů, tedy až 64 tříd.'},
+'qos-14':{p:1,h:'Vzorec si umět odvodit: jak daleko je fronta mezi prahy. Zahazuje se náhodně a pravděpodobnost roste lineárně. Vyšší práh = méně ztrát, ale větší zpoždění.'},
+'qos-15':{p:1,h:'Typově stejný příklad se počítal na přednášce.'},
+'qos-16':{p:1,h:'Vyhladovění TCP: TCP při ztrátách zpomalí, UDP ne, a proto ho vytlačí. RED zpomalí jen některé toky, takže nezpomalí všechny najednou.'},
+'qos-17':{p:1,h:'Souvislost, kterou uveď: WRED využívá značky DiffServ (AFx1 až AFx3), méně důležitý provoz zahazuje dřív.'}
+};
+const ABBR=[['ARP','L2/L3','zjištění MAC z IPv4 adresy'],['NDP','ICMPv6','totéž pro IPv6, navíc hledání směrovače'],['SLAAC','ICMPv6','automatická konfigurace IPv6 adresy'],['ICMP','L3','chybové a diagnostické zprávy'],['IGMP / MLD','L3','členství v multicastových skupinách IPv4 / IPv6'],['PIM','L3','směrování multicastu mezi směrovači'],['OSPF, EIGRP','přímo nad IP','směrovací protokoly'],['RIP, BGP','aplikační','směrovací protokoly (UDP 520, TCP 179)'],['BPF','jádro OS','filtrování zachytávaných paketů'],['HMAC','–','hash se sdíleným klíčem: integrita a autentizace'],['PKI, CA','–','ověřování veřejných klíčů certifikáty'],['TLS','mezi L4 a L7','zabezpečení spojení aplikace'],['IPsec, AH, ESP','L3','zabezpečení IP paketů'],['SOA, NS, MX, SRV','DNS','typy záznamů'],['DNSSEC','DNS','podepsané záznamy, ZSK a KSK'],['DoH, DoT','aplikační','šifrované dotazy DNS'],['SMTP','aplikační, TCP 25','odesílání a předávání pošty'],['POP3, IMAP','aplikační, TCP 110, 143','čtení pošty'],['MIME','formát','přílohy a jiné než ASCII znaky v poště'],['SPF, DKIM, DMARC','DNS TXT','ochrana proti podvržené poště'],['LDAP','aplikační, TCP 389','adresářová služba'],['DN, DIT','LDAP','jméno záznamu, strom záznamů'],['RADIUS','aplikační, UDP 1812','autentizace a účtování přístupu'],['802.1X','L2','ověření při připojení k portu nebo Wi‑Fi'],['SIP','aplikační, 5060','signalizace hovorů'],['SDP','v těle SIP','domluva kodeků a portů'],['RTP, RTCP','aplikační nad UDP','přenos médií a zprávy o kvalitě'],['RTSP','aplikační, 554','ovládání streamu'],['MCU','H.323','spojování vícebodové videokonference'],['SNMP','aplikační, UDP 161/162','správa objektů na zařízeních'],['MIB, OID','SNMP','databáze objektů, identifikátor objektu'],['BER','kódování','typ–délka–hodnota, SNMP i LDAP'],['NetFlow, IPFIX','aplikační, UDP','záznamy o tocích'],['Syslog','aplikační, UDP 514','události aplikací a OS'],['NTP','aplikační, UDP 123','synchronizace času'],['TFTP','aplikační, UDP 69','jednoduchý přenos konfigurací'],['SLA','smlouva','parametry služby'],['CIR, CBS, PIR','QoS','průměrná rychlost, velikost shluku, špička'],['RSVP','nad IP','rezervace zdrojů, IntServ'],['DSCP, PHB','hlavička IP','značka třídy a chování směrovače, DiffServ'],['RED, WRED','fronty','předcházení zahlcení']];
+
+</script>
 
 <script>
 {
@@ -2095,21 +2299,23 @@ const $=i=>document.getElementById(i);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const Q=[];
+const note=id=>NOTES[id];
 DATA.sort((a,b)=>a.n-b.n).forEach(t=>t.qs.forEach((q,i)=>Q.push({...q,id:t.id+'-'+(i+1),no:t.n+'.'+(i+1),topic:t,
  both:q.s.some(s=>s[0]==='M')&&q.s.some(s=>s[0]==='K'),warn:q.a.includes('class="warn"'),
- txt:norm(q.q+' '+strip(q.a)+' '+q.s.join(' '))})));
+ nt:note(t.id+'-'+(i+1)),
+ txt:norm(q.q+' '+strip(q.a+' '+(note(t.id+'-'+(i+1))?.h||''))+' '+q.s.join(' '))})));
 let known={};try{known=JSON.parse(localStorage.getItem('isa-known')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('isa-known',JSON.stringify(known))}catch(e){}};
-const st={topic:'vse',types:new Set(),both:false,warn:false,hideKnown:false,cards:false,q:''};
+const st={topic:'vse',types:new Set(),exam:false,lect:false,both:false,warn:false,hideKnown:false,cards:false,q:''};
 
 $('sQ').textContent=Q.length;$('sT').textContent=DATA.length;$('sW').textContent=Q.filter(q=>q.warn).length;
 
-const chipDefs=[...Object.entries(TYPES).map(([k,v])=>['t:'+k,v]),['both','Oba zdroje'],['warn','S opravou chyby'],['hideKnown','Skrýt naučené'],['cards','Kartičky (odpověď skrytá)']];
+const chipDefs=[['exam','Zmíněno ke zkoušce'],['lect','S poznámkou z přednášky'],...Object.entries(TYPES).map(([k,v])=>['t:'+k,v]),['both','Oba zdroje'],['warn','S opravou chyby'],['hideKnown','Skrýt naučené'],['cards','Kartičky (odpověď skrytá)']];
 $('chips').innerHTML=chipDefs.map(([k,v])=>`<button type="button" class="chip" id="c-${k.replace(':','-')}" data-k="${k}" aria-pressed="false">${v}</button>`).join('');
 
 function navHtml(){
  const cnt=t=>{const qs=Q.filter(q=>t==='vse'||q.topic.id===t);return `${qs.filter(q=>known[q.id]).length}/${qs.length}`};
- $('nav').innerHTML=`<a href="#vse" data-t="vse"${st.topic==='vse'?' aria-current="page"':''}><span>∑</span><span>Všechna témata</span><small>${cnt('vse')}</small></a>`+
+ $('nav').innerHTML=`<a href="#zkouska"${st.topic==='zkouska'?' aria-current="page"':''}><span>!</span><span>Ke zkoušce</span><small></small></a>`+`<a href="#vse" data-t="vse"${st.topic==='vse'?' aria-current="page"':''}><span>∑</span><span>Všechna témata</span><small>${cnt('vse')}</small></a>`+
  DATA.map(t=>`<a href="#${t.id}" data-t="${t.id}"${st.topic===t.id?' aria-current="page"':''}><span>${t.n}</span><span>${t.title}</span><small>${cnt(t.id)}</small></a>`).join('');
 }
 function progress(){const k=Q.filter(q=>known[q.id]).length;$('pb').style.width=(100*k/Q.length)+'%';$('pt').textContent=k+' / '+Q.length}
@@ -2118,16 +2324,19 @@ function visible(){
  const words=norm(st.q).split(/\s+/).filter(Boolean);
  return Q.filter(q=>(st.topic==='vse'||q.topic.id===st.topic)
   &&(!st.types.size||q.t.some(t=>st.types.has(t)))
-  &&(!st.both||q.both)&&(!st.warn||q.warn)&&(!st.hideKnown||!known[q.id])
+  &&(!st.exam||q.nt?.p===2)&&(!st.lect||q.nt)&&(!st.both||q.both)&&(!st.warn||q.warn)&&(!st.hideKnown||!known[q.id])
   &&words.every(w=>q.txt.includes(w)));
 }
 function card(q){
  return `<details id="q-${q.id}" data-id="${q.id}"${known[q.id]?' class="known"':''}><summary><span class="no">${q.no}</span><span class="qt">${q.q}</span>
- <span class="meta">${q.t.map(t=>`<span class="tag t-${t}">${TYPES[t]}</span>`).join('')}${q.both?'<span class="tag">oba zdroje</span>':''}${q.warn?'<span class="tag w">oprava chyby</span>':''}${known[q.id]?'<span class="tag ok">umím</span>':''}<span class="src">${q.s.join(' · ')}</span></span></summary>
- <div class="ans${st.cards?' hid':''}">${st.cards?'<button type="button" class="btn reveal">Ukázat odpověď</button>':''}${q.a}
+ <span class="meta">${q.t.map(t=>`<span class="tag t-${t}">${TYPES[t]}</span>`).join('')}${q.nt?.p===2?'<span class="tag x">zmíněno ke zkoušce</span>':q.nt?'<span class="tag l">z přednášky</span>':''}${q.both?'<span class="tag">oba zdroje</span>':''}${q.warn?'<span class="tag w">oprava chyby</span>':''}${known[q.id]?'<span class="tag ok">umím</span>':''}<span class="src">${q.s.join(' · ')}</span></span></summary>
+ <div class="ans${st.cards?' hid':''}">${st.cards?'<button type="button" class="btn reveal">Ukázat odpověď</button>':''}${q.nt?`<div class="lect"><b>Z přednášky:</b> ${q.nt.h}</div>`:''}${q.a}
  <label class="know"><input type="checkbox" data-id="${q.id}"${known[q.id]?' checked':''}> Umím tuhle otázku</label></div></details>`;
 }
 function render(){
+ const ex=st.topic==='zkouska';
+ $('exam').hidden=!ex;for(const i of ['tools','chips','list'])$(i).hidden=ex;
+ if(ex){$('title').textContent='Ke zkoušce';$('count').textContent='';navHtml();progress();return}
  const v=visible();
  const t=DATA.find(d=>d.id===st.topic);
  $('title').textContent=t?t.n+'. '+t.title:'Všechna témata';
@@ -2138,7 +2347,12 @@ function render(){
  navHtml();progress();
  document.querySelectorAll('.chip').forEach(c=>{const k=c.dataset.k;c.setAttribute('aria-pressed',k.startsWith('t:')?st.types.has(k.slice(2)):!!st[k])});
 }
-function route(){const h=location.hash.slice(1);st.topic=DATA.some(d=>d.id===h)?h:'vse';render();scrollTo({top:0})}
+function route(){const h=location.hash.slice(1),q=Q.find(q=>q.id===h);
+ if(q){Object.assign(st,{exam:false,lect:false,both:false,warn:false,hideKnown:false,q:''});st.types.clear();$('q').value=''}
+ st.topic=q?q.topic.id:h==='zkouska'||DATA.some(d=>d.id===h)?h:'vse';render();
+ if(q){const d=$('q-'+q.id);d.open=true;d.scrollIntoView({block:'start'})}else scrollTo({top:0})}
+$('exq').innerHTML=Q.filter(q=>q.nt?.p===2).map(q=>`<a href="#${q.id}"><b>${q.no}</b>${q.q}</a>`).join('');
+$('abbr').insertAdjacentHTML('beforeend',ABBR.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join(''));
 
 $('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=c.dataset.k;
  if(k.startsWith('t:')){const t=k.slice(2);st.types.has(t)?st.types.delete(t):st.types.add(t)}else st[k]=!st[k];render()});
@@ -2152,7 +2366,7 @@ $('bClose').onclick=()=>document.querySelectorAll('#list details').forEach(d=>d.
 $('bRand').onclick=()=>{const v=visible().filter(q=>!known[q.id]);const pool=v.length?v:visible();if(!pool.length)return;
  const q=pool[Math.floor(Math.random()*pool.length)];const d=$('q-'+q.id);document.querySelectorAll('#list details[open]').forEach(x=>x.open=false);d.open=true;d.scrollIntoView({block:'start'})};
 addEventListener('hashchange',route);
-addEventListener('claude:export',e=>e.detail.setRows('#list',Q.map(q=>({'Č.':q.no,'Téma':q.topic.title,'Otázka':q.q,'Typ':q.t.map(t=>TYPES[t]).join(', '),'Zdroje':q.s.join(', '),'Odpověď':strip(q.a).replace(/\s+/g,' ').trim(),'Umím':known[q.id]?'ano':''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',Q.map(q=>({'Č.':q.no,'Téma':q.topic.title,'Otázka':q.q,'Typ':q.t.map(t=>TYPES[t]).join(', '),'Zdroje':q.s.join(', '),'Z přednášky':q.nt?strip(q.nt.h):'','Odpověď':strip(q.a).replace(/\s+/g,' ').trim(),'Umím':known[q.id]?'ano':''}))));
 route();
 }
 </script>
