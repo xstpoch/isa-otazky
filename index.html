@@ -142,7 +142,7 @@ summary .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:cent
   <div class="chips" id="chips"></div>
   <div class="head"><h2 id="title">Všechna témata</h2><span id="count"></span></div>
   <div id="list"></div>
-  <div id="exam" hidden><p class="lead">Shrnutí toho, co vyučující říkali o zkoušce a o odpovědích na přednáškách v zimním semestru 2026. Vychází z automatických přepisů, takže <b>termíny a organizaci si ověř ve Studisu a na Moodlu</b>.</p>
+  <div id="exam" hidden><p class="lead">Shrnutí toho, co vyučující říkali o zkoušce a o odpovědích na přednáškách v zimním semestru 2026. Vychází z automatických přepisů, takže <b>termíny a organizaci si ověř ve Studisu a na Moodlu</b>. Zpracované jsou všechny dostupné přepisy, chybí přednáška o streamování (kapitola 9).</p>
 <div class="ex">
 <h3>Jak zkouška vypadá</h3>
 <table><tr><th></th><th>Písemná (řádný termín)</th><th>Ústní (předtermín a 2. opravný)</th></tr>
@@ -185,7 +185,23 @@ summary .meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:cent
 <li>TLS nechrání zprávu uloženou na serveru, jen přenos.</li>
 <li>OSPF a EIGRP jsou přímo nad IP. RIP, BGP, SNMP, Syslog a NetFlow jsou na aplikační vrstvě.</li>
 <li>SNMP sleduje objekty, ne zařízení, a databáze MIB nemá historii.</li>
+<li>NetFlow neukazuje obsah komunikace, jen údaje o ní. Port 53 ještě neznamená DNS.</li>
+<li>Primární i sekundární server DNS jsou autoritativní.</li>
+<li>Poštovní klient nehledá cílový server přes MX, to dělá až jeho odchozí server.</li>
+<li>IPsec není jeden protokol, ale rámec s protokoly AH a ESP.</li>
+<li>Certifikátem se nešifruje.</li>
+<li>„Pošle se to na nejbližší server“ není odpověď. Řekni, podle čeho se cíl najde.</li>
+<li>Shaping není „lepší“ než policing. Jeden přidá zpoždění, druhý ztráty.</li>
 <li>Rychlost bez jednotky, nebo sečtené bity s bajty.</li></ul>
+<h3>Co se vyplatí umět spočítat</h3>
+<ul>
+<li>Síť, masku a broadcast z IP adresy a prefixu.</li>
+<li>Pásmo hovoru VoIP z kodeku, délky vzorku a režie.</li>
+<li>Rychlost a zpoždění u front FIFO, cyklických a váhových.</li>
+<li>Pravděpodobnost zahození u RED, velikost shluku u zásobníku žetonů.</li>
+<li>Posun a zpoždění NTP ze čtyř časových razítek.</li>
+<li>PRI v Syslogu a objem dat z monitorování.</li></ul>
+<p>Výslovně u zkoušky zazněly váhové fronty a pásmo hovoru, ostatní se počítalo na přednáškách nebo je v okruzích.</p>
 <h3>Zkratky: co to je, kde to je, k čemu to je</h3>
 <p>Rozepsat zkratku písmeno po písmenu nemusíš. Musíš vědět, na jaké vrstvě pracuje a k čemu slouží, a neplést si podobné, třeba SMTP a SNMP.</p>
 <div class="scroll"><table id="abbr"><tr><th>Zkratka</th><th>Vrstva / místo</th><th>K čemu slouží</th></tr></table></div>
@@ -1887,7 +1903,7 @@ DATA.push({id:'log', n:12, title:'Logování systému a služeb (NTP, Syslog, TF
 <li>platnost <b>certifikátů</b>, podpisů (DNSSEC RRSIG), Kerberos tiketů, TOTP, klíčů,</li>
 <li>NetFlow a monitorování (časy toků, grafy), účtování (CDR u VoIP),</li>
 <li>plánované úlohy (zálohy v noci), distribuované systémy a databáze (pořadí transakcí), přesné měření zpoždění.</li></ul>
-<p><b>Důsledky špatného času:</b> nesouvislé a právně nepoužitelné logy, nemožnost dohledat posloupnost událostí; čas <b>v budoucnosti</b> → platné certifikáty se jeví jako ještě neplatné/expirované, selhání TLS, Kerberos, DNSSEC validace (SERVFAIL); čas <b>v minulosti</b> → expirované/odvolané certifikáty se jeví jako platné, přehrání starých zpráv; chybné spouštění úloh, problémy s replikací, chybné vyúčtování.</p>`},
+<p><b>Důsledky špatného času:</b> nesouvislé a právně nepoužitelné logy, nemožnost dohledat posloupnost událostí; čas <b>v budoucnosti</b> → platné certifikáty se jeví jako expirované, selhání TLS, Kerberos, DNSSEC validace (SERVFAIL); čas <b>v minulosti</b> → expirované certifikáty se jeví jako platné, nové naopak jako ještě neplatné, přehrání starých zpráv; chybné spouštění úloh, problémy s replikací, chybné vyúčtování.</p>`},
 
 {q:'Popište princip synchronizace času pomocí NTP. Jak probíhá komunikace klienta a serveru, jaká časová razítka se přenáší? Zakreslete časový diagram.', t:['teorie'], s:['M 11.2','K 2'], a:`
 <p><b>NTP</b> – aplikační protokol nad <b>UDP 123</b>, hierarchický systém serverů podle <b>stratum</b>: stratum 0 = referenční hodiny (atomové, GPS, DCF77), stratum 1 = servery přímo připojené k nim, stratum 2 = synchronizované ze stratum 1, … až 15 (16 = nesynchronizováno). Přesnost v LAN ~ms (desetiny ms), v internetu desítky ms.</p>
@@ -2183,112 +2199,180 @@ add('qos',{q:'Výstupní linka má 100 Mb/s a váhové fronty mají váhy 5, 3 a
 <tr><td>Cyklické, 3 fronty</td><td>R / n = 33,3 Mb/s</td><td>B / (R/n) = 12 ms</td></tr>
 <tr><td>Váhové, w = 2 z 10</td><td>20 Mb/s</td><td>20 ms</td></tr></table>
 <p><b>Kontrola jednotkami:</b> b / (b/s) = s. Vyjde‑li zpoždění v jiných jednotkách než v sekundách, je vzorec špatně. Rychlosti cyklických a váhových front jsou minimální: když jsou jiné fronty prázdné, obsluhuje se rychleji.</p>`});
+add('voip',{q:'Kodek G.711 (64 kb/s), režie 58 B na paket. Porovnejte pásmo a vlastnosti při vzorcích hlasu po 20 ms a po 30 ms.', t:['vypocet'], s:['P 6. 11.'], a:`
+<table><tr><th></th><th>20 ms</th><th>30 ms</th></tr>
+<tr><td>Paketů za sekundu</td><td>1000 / 20 = 50</td><td>1000 / 30 ≈ 33,3</td></tr>
+<tr><td>Hlas v paketu</td><td>64 000 · 0,02 / 8 = 160 B</td><td>64 000 · 0,03 / 8 = 240 B</td></tr>
+<tr><td>Celý paket</td><td>160 + 58 = 218 B</td><td>240 + 58 = 298 B</td></tr>
+<tr><td><b>Pásmo, jeden směr</b></td><td>218 · 8 · 50 = <b>87,2 kb/s</b></td><td>298 · 8 · 33,3 ≈ <b>79,5 kb/s</b></td></tr></table>
+<p><b>Delší vzorek:</b> menší režie, protože hlaviček je méně. Ztráta jednoho paketu ale vezme víc hlasu a zpoždění je o něco vyšší.</p>
+<p><b>Kratší vzorek:</b> větší režie, ale výpadek paketu kodek snáz zamaskuje. Ztracené pakety se znovu neposílají.</p>
+<p><b>Kontrola:</b> výsledek musí být vždy vyšší než 64 kb/s samotného hlasu. Obousměrný hovor potřebuje dvojnásobek.</p>`});
+add('mgmt',{q:'Vyberte vhodnou metodu monitorování (ICMP, SNMP, NetFlow, Syslog) pro dané situace a zdůvodněte, proč ostatní nestačí.', t:['srovnani','prakticke'], s:['P 20. 11.','P 27. 11.'], a:`
+<table><tr><th>Co chci zjistit</th><th>Metoda</th><th>Proč ne jiná</th></tr>
+<tr><td>Odpovídá zařízení na síti?</td><td><b>ICMP</b> (ping)</td><td>NetFlow nerozliší nečinnost od výpadku</td></tr>
+<tr><td>Vytížení procesoru, teplota, zaplnění disku, stav rozhraní</td><td><b>SNMP</b></td><td>NetFlow vidí jen provoz, ne stav zařízení</td></tr>
+<tr><td>Kolik dat prošlo rozhraním</td><td><b>SNMP</b> (rozdíl dvou čtení čítače)</td><td>NetFlow vidí jen linky, kde je exportér, a při vzorkování jen odhad</td></tr>
+<tr><td>Kdo s kým komunikoval a kolik přenesl</td><td><b>NetFlow</b></td><td>SNMP zná jen součet za rozhraní</td></tr>
+<tr><td>Kdo se pokoušel přihlásit přes SSH</td><td><b>Syslog</b></td><td>NetFlow ukáže spojení na port 22, ale ne jméno ani výsledek</td></tr>
+<tr><td>Chyby webové aplikace (404, 500)</td><td><b>logy</b> serveru</td><td>SNMP ani NetFlow běžně nevidí odpověď HTTP</td></tr>
+<tr><td>Okamžité hlášení, že spadlo rozhraní</td><td><b>SNMP Trap</b> nebo <b>Syslog</b></td><td>pravidelný dotaz to zjistí až v dalším intervalu; při pádu jediného rozhraní ale pomůže jen dotaz</td></tr></table>
+<p><b>Závěr:</b> každá metoda sleduje něco jiného, proto je monitorovací systémy kombinují.</p>`});
+add('netflow',{q:'Kolik místa zabere (a) plný záchyt linky 1 Gb/s vytížené na 50 % za hodinu a (b) záznamy NetFlow při 1000 tocích za sekundu a 24 B na záznam?', t:['vypocet'], s:['P 20. 11.'], a:`
+<p><b>(a) Plný záchyt:</b> 0,5 · 10⁹ b/s ÷ 8 = 62,5 MB/s. Za hodinu 62,5 · 3600 = 225 000 MB = <b>225 GB</b>, za den 5,4 TB.</p>
+<p><b>(b) Záznamy o tocích:</b> 24 B · 1000 = 24 kB/s. Za hodinu 24 · 3600 = 86 400 kB = <b>86,4 MB</b>, za den asi 2,07 GB.</p>
+<p><b>Odkud je 24 B:</b> dvě adresy IPv4 (8 B), dva porty (4 B), časová značka (4 B), počet paketů (4 B) a bajtů (4 B). Je to zjednodušený záznam, skutečný záznam NetFlow v5 má 48 B.</p>
+<p><b>Závěr:</b> plný záchyt se dělá jen krátce nebo s filtrem, dlouhodobě se ukládají metadata. Objem si spočítej předem, jinak se zaplní disk.</p>`});
+add('log',{q:'Přišlo hlášení, že z veřejné IP adresy vaší sítě někdo v určitý čas útočil. Jak dohledáte konkrétního uživatele a které logy potřebujete?', t:['prakticke'], s:['P 27. 11.'], a:`
+<ol><li><b>Čas a časová zóna:</b> převeď čas z hlášení na stejnou zónu, jakou mají tvoje logy. Bez synchronizace přes NTP je další postup nespolehlivý.</li>
+<li><b>Log NAT</b> (nebo NetFlow se záznamem o překladu): veřejná IP + port + čas → <b>privátní IP</b>. Bez portu nemusí být výsledek jednoznačný, protože jednu veřejnou adresu sdílí víc stanic.</li>
+<li><b>Log DHCP:</b> privátní IP + čas → <b>MAC adresa</b>.</li>
+<li><b>Log RADIUS</b> (802.1X, Wi‑Fi): MAC adresa + čas → <b>login</b>.</li>
+<li><b>Ověření:</b> v NetFlow zkontroluj, že stanice s cílem opravdu komunikovala.</li></ol>
+<p><b>Proč nestačí jeden log:</b> DHCP nezná uživatele a RADIUS podle přednášky neobsahuje IP adresu. Spojuje je MAC adresa a čas.</p>
+<p><b>Slabá místa:</b> ručně nastavená IP adresa, změněná MAC adresa, krátká doba uchování logů.</p>`});
+add('qos',{q:'Který tok je omezený přísněji: nejvýše 100 paketů za sekundu, nebo nejvýše 6000 paketů za minutu? Pakety mají stejnou velikost.', t:['vypocet','teorie'], s:['P 4. 12.'], a:`
+<p>Dlouhodobý průměr je stejný: 6000 / 60 = 100 paketů/s. <b>Přísnější je limit 100 paketů za sekundu</b>, protože se kontroluje každou sekundu.</p>
+<p>Druhý limit dovolí poslat všech 6000 paketů třeba hned v první sekundě a zbylých 59 sekund mlčet. Povoluje tedy velký <b>shluk</b>.</p>
+<p><b>Souvislost se zásobníkem žetonů:</b> průměrné rychlosti odpovídá CIR, povolenému shluku CBS. Oba limity mají stejné CIR, druhý má mnohem větší CBS. Proto se u regulace vždy udává rychlost <b>i</b> velikost shluku.</p>`});
 }
 
 </script>
 <script>
 // p:2 = vyučující výslovně zmínil v souvislosti se zkouškou, p:1 = zdůraznil na přednášce
 const NOTES={
-'arch-1':{p:1,h:'Máš vědět, na které vrstvě která služba pracuje. Pozor na <b>směrovací protokoly</b>: OSPF a EIGRP jsou zapouzdřené přímo v IP, kdežto RIP a BGP jsou aplikační protokoly. SNMP, Syslog i NetFlow jsou také na aplikační vrstvě. IP vrstva spojuje dvě zařízení, transportní dvě aplikace.'},
+'arch-1':{p:1,h:'Máš vědět, na které vrstvě která služba pracuje. Pozor na <b>směrovací protokoly</b>: OSPF a EIGRP jsou zapouzdřené přímo v IP, kdežto RIP a BGP jsou aplikační protokoly. SNMP, Syslog i NetFlow jsou také na aplikační vrstvě. IP vrstva spojuje dvě zařízení, transportní dvě aplikace. Transportní vrstva OSI (protokoly TP0–TP4) není totéž co TCP a UDP, modely si odpovídají jen přibližně.'},
 'arch-2':{p:2,h:'Příklad zapouzdření zazněl jako součást ukázkové zkouškové otázky. Umět nakreslit: Ethernet | IP | TCP/UDP | aplikační data. Mezi vrstvy může přibýt TLS nebo tunel. Aplikační data tvoří aplikace, TCP a IP řeší operační systém, rámec síťová karta.'},
 'arch-3':{p:1,h:'Častá chyba: <b>IP adresy jsou jen v IP hlavičce</b>, ne v TCP ani v aplikační hlavičce. Uveď velikosti: MAC 48 b, IPv4 32 b, IPv6 128 b, port 16 b. Zařízení může mít víc IP adres, protože adresa patří rozhraní.'},
-'arch-4':{p:1,h:'Směrování neber jen jako L3. Vyučující ho chápe obecně jako hledání cesty ke zdroji, i na aplikační vrstvě (MX u pošty, SRV a NAPTR u SIP).'},
+'arch-4':{p:1,h:'Směrování neber jen jako L3. Vyučující ho chápe obecně jako hledání cesty ke zdroji, i na aplikační vrstvě (MX u pošty, SRV a NAPTR u SIP). Odpověď „pošle to na nejbližší server“ neuznává. Vždy řekni, <b>podle čeho se cíl najde</b>: tabulka MAC adres, ARP, směrovací tabulka, záznamy NS a MX. Neznámou MAC adresu switch rozešle na všechny porty (flooding), není to ale broadcast.'},
 'arch-5':{p:1,h:'Vysvětli hlavně, <b>jak klient zjistí, na koho se má obrátit</b>: DNS server z DHCP, pošta přes MX, SIP přes NAPTR a SRV, LDAP přes SRV.'},
 'arch-6':{p:2,h:'Ukázková otázka k písemce: popsat mapování adres u unicastu (ARP i NDP), <b>kde se výsledek ukládá</b> a přidat příklad zapouzdření. Neodpovídej jen na ARP. Broadcast se mapuje na konstantu FF:FF:FF:FF:FF:FF, multicast se vypočítá.'},
 'arch-8':{p:1,h:'Bylo i v kvízu na poslední přednášce (prefix /22, tedy blok 4 ve třetím oktetu). Kalkulačka u zkoušky není, trénuj na papíře.'},
 'arch-10':{p:1,h:'IPv6 <b>není upgrade IPv4</b>, ale jiný, nekompatibilní protokol: jiný formát hlavičky, jiné adresování i směrovací protokoly. Broadcast nemá.'},
 'arch-11':{p:1,h:'Vysvětli, k čemu tabulka slouží, jak vzniká a že záznamy expirují. Přidej riziko: podvržený ARP záznam přesměruje provoz na útočníka. MAC adresu vzdáleného cíle se nikdy nedozvíš, platí jen k prvnímu směrovači.'},
-'arch-12':{p:1,h:'Doporučený postup hledání chyby: ping na loopback a vlastní adresu → brána → zařízení mimo síť → doménové jméno (ověří DNS) → ověřit samotnou službu.'},
+'arch-12':{p:1,h:'Doporučený postup hledání chyby: ping na loopback a vlastní adresu → brána → zařízení mimo síť → doménové jméno (ověří DNS) → ověřit samotnou službu. U paketu jdoucího přes bránu je cílová MAC adresa brány, ale <b>cílová IP adresa koncového zařízení</b>. Směrovač rámec rozbalí a zabalí do nového, IP adresy se nemění (kromě NAT).'},
 'arch-13':{p:1,h:'Vypsat adresy, směrovací a ARP tabulku, běžící služby a otevřené porty patří podle vyučujícího k úplnému základu předmětu.'},
 'arch-14':{p:1,h:'Úspěšný ping říká jen to, že funguje IP vrstva. Běh služby se musí ověřit zvlášť. <br><b>Rozpor:</b> na přednášce zaznělo, že i na TCP požadavek na zavřený port přijde ICMP. Standardní chování TCP je segment <b>RST</b> („connection refused“); ICMP Port Unreachable se posílá u UDP.'},
 'arch-15':{p:2,h:'Vyučující řekl, že se na to může zeptat. Bez ICMPv6 v IPv6 nefunguje: 1) zjištění MAC adres (NS/NA místo ARP), 2) správa multicastových skupin (MLD místo IGMP), 3) konfigurace adres (RS/RA) a detekce duplicit.'},
 'prog-1':{p:1,h:'Protokol má syntaxi (popis gramatikou, ABNF), sémantiku (většinou slovně) a stavy (automat). Zmiň, že služba neudělá nic, na co protokol nemá příkaz.'},
 'prog-3':{p:1,h:'Server musí běžet dřív, než přijde požadavek: buď běží trvale, nebo ho spustí démon typu inetd. Serveru je jedno, v čem je klient napsaný, důležitý je jen protokol.'},
 'prog-4':{p:1,h:'Vyučující se opakovaně ptal, <b>odkud se která adresa bere</b>: cílové jméno zadá uživatel, IP z DNS; cílový port doplní aplikace; zdrojový port přidělí OS; zdrojová IP je z rozhraní (ručně/DHCP); zdrojová MAC z karty; cílová MAC z ARP/NDP. Broadcast a multicast jen přes UDP.'},
-'prog-6':{p:1,h:'Nebude se ptát na triviality typu „co dělá accept“. Chce, abys věděl, <b>z čeho aplikaci postavit</b> a čím se liší klient, server, TCP a UDP. <code>accept</code> vrací nový socket pro daného klienta, <code>listen</code> jen vytvoří frontu. Vždy kontroluj návratové hodnoty.'},
-'prog-7':{p:1,h:'Umět vysvětlit rozdíl: iterativní server obslouží klienty postupně, konkurentní vytvoří přes <code>fork()</code> kopii procesu s vlastní pamětí a rodič čeká na dalšího klienta.'},
+'prog-6':{p:1,h:'Nebude se ptát na triviality typu „co dělá accept“. Chce, abys věděl, <b>z čeho aplikaci postavit</b> a čím se liší klient, server, TCP a UDP. <code>accept</code> vrací nový socket pro daného klienta, <code>listen</code> jen vytvoří frontu. Vždy kontroluj návratové hodnoty. Další detaily: <code>listen</code> sám nečeká, na klienta čeká až <code>accept</code>. Porty pod 1024 vyžadují práva správce. Klientovi port přidělí OS při <code>connect</code>. Schránku popiš jako <b>datovou strukturu</b> (adresa, port, buffery), „komunikační bod“ nestačí.'},
+'prog-7':{p:1,h:'Umět vysvětlit rozdíl: iterativní server obslouží klienty postupně, konkurentní vytvoří přes <code>fork()</code> kopii procesu s vlastní pamětí a rodič čeká na dalšího klienta. Po <code>fork()</code> musí každý proces zavřít schránku, kterou nepoužívá. Jinak zůstane spojení viset. U iterativního serveru druhý klient projde navázáním spojení a pak čeká ve frontě.'},
 'prog-8':{p:1,h:'Klient bez <code>connect()</code> se nedozví, že server neběží, a může čekat donekonečna. Řešení: timeout, nebo spojovaná schránka.'},
 'prog-9':{p:1,h:'Rozebíráno podrobně. Klienty rozlišíš podle zdrojové adresy a portu. Problém je, že další paket od klienta jde zase na původní port, tedy k rodiči. Řešení: 1) jeden dotaz = jeden paket (DNS, při větších datech přejde na TCP), 2) změna portu (TFTP). Konec komunikace: zpráva v aplikaci, nebo timeout.'},
+'prog-10':{p:1,h:'Broadcast jde jen přes UDP, odesílatel musí povolit <code>SO_BROADCAST</code>. Končí na prvním zařízení L3, směrovač ho dál nepošle.'},
 'prog-12':{p:1,h:'Název je zavádějící: <b>žádné spojení nevzniká</b>. <code>connect()</code> jen umožní schránce hlásit chyby z ICMP. Je to záležitost klienta. Podle přednášky se pak používá read/write (send/recv) místo sendto.'},
 'prog-13':{p:1,h:'Vysvětli důvod: nevím, jaký procesor má druhá strana. Číslo portu bez převodu by si vyložila jinak a spojení by šlo na jiný port.'},
+'mcast-1':{p:1,h:'<b>Zdrojová adresa je vždy unicastová</b>, multicastová je jen cílová. Vysílač nezná příjemce a vysílá nezávisle na nich.'},
 'mcast-2':{p:1,h:'Mapování si musíš pamatovat, výběr z možností v písemce nebude. Podle vyučujícího to není klíčová znalost, ale <b>hodí se na áčko</b>. Prefixy: IPv4 01:00:5E, IPv6 33:33.'},
 'mcast-3':{p:1,h:'Join může poslat každá stanice, takže samotný multicast příjemce neomezí. K omezení slouží TTL a rozsah, k utajení šifrování.'},
-'mcast-4':{p:1,h:'MLD je varianta IGMP pro IPv6 a jeho zprávy jsou <b>součástí ICMPv6</b>. Tohle spojení chce vyučující slyšet.'},
+'mcast-4':{p:1,h:'MLD je varianta IGMP pro IPv6 a jeho zprávy jsou <b>součástí ICMPv6</b>. Tohle spojení chce vyučující slyšet. Připojení má dva kroky: rozhraní začne adresu přijímat a stanice pošle Report. Odhlášení (Leave) u IGMPv2 jde na 224.0.0.2.'},
 'mcast-5':{p:1,h:'Vysílač začne posílat, aniž by věděl, jestli někdo poslouchá. Když nikdo zájem nemá, první switch (se snoopingem) nebo směrovač data zahodí.'},
+'mcast-6':{p:1,h:'Switch pracuje na L2, ale tady čte zprávy vyšší vrstvy. Bez snoopingu pošle multicast na všechny porty.'},
 'mcast-8':{p:1,h:'TCP nejde použít, protože spojení nelze navázat s N stanicemi. Zmiň i zátěž broadcastu: každá stanice ho musí zpracovat, i když o něj nestojí.'},
+'mcast-10':{p:1,h:'Postup: vybrat rozhraní → otevřít (živě nebo soubor) → přeložit a nastavit filtr → smyčka → zavřít. Výsledkem jsou <b>neinterpretovaná binární data</b>. Program musí hlavičky projít sám: přečíst typ a posunout ukazatel.'},
 'mcast-11':{p:1,h:'Bez určení směru zachytí filtr <code>port 53</code> dotazy i odpovědi. K zachytávání jsou potřeba práva správce.'},
 'mcast-12':{p:1,h:'Na přednášce byl příklad: ARP dotaz na všechny adresy podsítě = sken sítě, aktivní stanice odpoví svou MAC.'},
-'sec-2':{p:1,h:'Drž se struktury: požadavek → technologie → <b>kam až sahá</b>. Autentizace a integrita data <b>nešifrují</b>. Nepopiratelnost nejde zajistit sdíleným klíčem.'},
+'sec-2':{p:1,h:'Drž se struktury: požadavek → technologie → <b>kam až sahá</b>. Autentizace a integrita data <b>nešifrují</b>. Nepopiratelnost nejde zajistit sdíleným klíčem. <b>Dosah:</b> WPA jen mezi stanicí a přístupovým bodem, VPN jen k bráně, IPsec mezi dvěma rozhraními, TLS mezi klientem a serverem. Až k příjemci chrání jen zabezpečení v aplikaci (PGP, S/MIME). Nepopiratelnost dá <b>jen digitální podpis</b>.'},
 'sec-3':{p:1,h:'Pozor na pojmy: <b>kódování není šifrování</b>. Bezpečnost je v klíči, ne v utajení algoritmu. Symetrická: n uživatelů = klíč pro každou dvojici. Asymetrická: problém je ověřit pravost veřejného klíče. V praxi se kombinují.'},
 'sec-4':{p:1,h:'Častá chyba studentů: <b>soukromé klíče se nikdy nevyměňují</b>. Symetrický klíč se domluví asymetrickou kryptografií nebo přes Diffie‑Hellman.'},
 'sec-5':{p:1,h:'Oba klíče vznikají zároveň u jednoho vlastníka. Šifruji <b>veřejným klíčem příjemce</b>, podepisuji <b>svým soukromým klíčem</b>.'},
 'sec-6':{p:1,h:'Kryptografický (klíčovaný) hash = hash + sdílené heslo, tedy HMAC. Zajistí integritu a autentizaci. Nezajistí důvěrnost ani nepopiratelnost, protože klíč znají obě strany. Bylo i v kvízu.'},
 'sec-7':{p:1,h:'V tomto předmětu: MD5 a SHA‑1 jsou <b>hašovací funkce</b>, teprve s heslem jde o <b>klíčovaný/kryptografický hash</b> (HMAC). Obyčejný hash nestačí, útočník změní data i hash. V jiné literatuře se „kryptografická hašovací funkce“ říká i samotnému SHA, proto pojem v odpovědi vysvětli.'},
 'sec-8':{p:1,h:'Definice, kterou chce slyšet: <b>hash zprávy zašifrovaný (podepsaný) soukromým klíčem</b>. Podpis je vázaný na data, takže pro každý dokument je jiný, na rozdíl od podpisu rukou. Data nešifruje.'},
-'sec-9':{p:1,h:'Hlavní obsah: <b>veřejný klíč</b>, komu patří, doba platnosti, sériové číslo, kdo ho vydal a podpis CA. Podle vyučujícího v tom bývá velké nepochopení: certifikát není soukromý klíč ani podpis uživatele.'},
+'sec-9':{p:1,h:'Hlavní obsah: <b>veřejný klíč</b>, komu patří, doba platnosti, sériové číslo, kdo ho vydal a podpis CA. Podle vyučujícího v tom bývá velké nepochopení: certifikát není soukromý klíč ani podpis uživatele. Certifikátem se nic nešifruje, jen přenáší ověřený veřejný klíč.'},
 'sec-10':{p:1,h:'Podstata: obě strany získají stejný klíč, aniž by ho poslaly, a z odposlechnutých veřejných hodnot ho nelze zjistit.'},
-'sec-11':{p:1,h:'Popiš, co udělá klient (nabídne šifrovací sady) a co server (vybere, nebo odmítne). TLS chrání jen úsek mezi TLS klientem a TLS serverem. Neověřený certifikát = možný útok man in the middle.'},
-'sec-12':{p:1,h:'Srovnej s TLS: IPsec chrání <b>všechny aplikace</b> mezi dvěma body, TLS každou aplikaci zvlášť. Překlad adres (NAT) dělá IPsecu problém.'},
-'sec-15':{p:1,h:'Proč se nešifruje: směrovací informace není tajná, jen se nesmí podvrhnout. Je tu symetrická kryptografie a <b>žádný handshake</b>, heslo zadá správce na obou stranách.'},
+'sec-11':{p:1,h:'Popiš, co udělá klient (nabídne šifrovací sady) a co server (vybere, nebo odmítne). TLS chrání jen úsek mezi TLS klientem a TLS serverem. Neověřený certifikát = možný útok man in the middle. Šifrovací sada = výměna klíčů + autentizace + šifra + hash, např. ECDHE + RSA + AES‑128‑GCM + SHA‑256. Obvykle se certifikátem prokazuje jen server.'},
+'sec-12':{p:1,h:'Srovnej s TLS: IPsec chrání <b>všechny aplikace</b> mezi dvěma body, TLS každou aplikaci zvlášť. Překlad adres (NAT) dělá IPsecu problém. Vyučující trvá na tom, že IPsec <b>není jeden protokol</b>, ale rámec (standard), který používá protokoly AH a ESP. AH nešifruje.'},
+'sec-15':{p:1,h:'Proč se nešifruje: směrovací informace není tajná, jen se nesmí podvrhnout. Je tu symetrická kryptografie a <b>žádný handshake</b>, heslo zadá správce na obou stranách. Aktualizace bez správného hashe se ignoruje. Slabina: všechny směrovače sdílejí jeden klíč, takže prozrazení na jednom ohrozí všechny.'},
+'sec-17':{p:1,h:'Nevýhody šifrování z přednášky: správce nevidí do provozu (malware se schová na portu 443), nutná správa klíčů, vyšší nároky na výkon. Uživatele jde i tak odhadnout podle parametrů TLS (fingerprinting).'},
+'dns-3':{p:1,h:'Častý omyl: <b>primární i sekundární server jsou autoritativní</b>. Neautoritativní je odpověď z cache.'},
+'dns-5':{p:1,h:'Adresa se píše obráceně pod <code>in-addr.arpa</code> nebo <code>ip6.arpa</code>. Ne každá IP adresa má záznam PTR.'},
 'dns-6':{p:1,h:'Vyučující označil za to hlavní, co je třeba u DNS pochopit. Rekurzivní = „vyřeš to za mě“, iterativní = server vrátí odkaz na další. <b>Kořenový server odpovídá jen iterativně</b>.'},
+'dns-7':{p:1,h:'Adres kořenových serverů je 13, ale instancí přes tisíc (anycast). Server je zná z konfigurace (zóna hint).'},
 'dns-9':{p:2,h:'Podle přednášky se na to určitě zeptají. Bezpečně znát: <b>A, AAAA, NS, MX, SOA, CNAME</b>, navíc PTR a TXT.'},
-'dns-10':{p:2,h:'Nejdůrazněji zdůrazněná věc celé přednášky: <b>IP adresa je jen v záznamu A nebo AAAA</b>. MX, NS i CNAME ukazují vždy na doménové jméno. U SOA zmiň sériové číslo: když ho po změně nezvýšíš, ostatní servery si zónu nestáhnou a odpovědi budou nekonzistentní.'},
+'dns-10':{p:2,h:'Nejdůrazněji zdůrazněná věc celé přednášky: <b>IP adresa je jen v záznamu A nebo AAAA</b>. MX, NS i CNAME ukazují vždy na doménové jméno. U SOA zmiň sériové číslo: když ho po změně nezvýšíš, ostatní servery si zónu nestáhnou a odpovědi budou nekonzistentní. U MX má přednost <b>nižší číslo</b>, ostatní jsou záložní. SRV pro službu a protokol vrátí port a jméno serveru, IP se dohledá dalším dotazem.'},
 'dns-11':{p:1,h:'V MX ani NS nesmí být IP adresa. V e‑mailu správce v SOA se zavináč píše jako tečka. Reverzní záznamy: in-addr.arpa, ip6.arpa.'},
+'dns-12':{p:1,h:'DNS používá UDP <b>i TCP</b> na portu 53. Odpověď „jen UDP“ je neúplná.'},
 'dns-13':{p:1,h:'Rozhoduje <b>sériové číslo v SOA</b>: sekundární servery ho porovnají a při vyšším čísle si zónu stáhnou.'},
 'dns-16':{p:1,h:'DNSSEC řeší integritu, ne soukromí. Místo certifikačních autorit používá řetězec důvěry od kořene.'},
-'mail-1':{p:1,h:'Vyučující říká, že je to jedna služba, ale <b>víc protokolů a serverů</b>. Vysvětli, proč klient neposílá poštu rovnou cílovému serveru, ale přes svůj odchozí server.'},
+'mail-1':{p:1,h:'Vyučující říká, že je to jedna služba, ale <b>víc protokolů a serverů</b>. Vysvětli, proč klient neposílá poštu rovnou cílovému serveru, ale přes svůj odchozí server. Klient posílá vždy na server <b>z vlastní konfigurace</b>, kde se přihlásí. Podle MX hledá cíl až tento server. Server, který přijme poštu od kohokoli (open relay), skončí na blacklistu.'},
 'mail-2':{p:1,h:'Názvy všech hlaviček znát nemusíš, ale máš vědět, co se z nich dá zjistit: čas, Message‑ID, cestu přes servery (Received), výsledky SPF a DKIM a typ obsahu.'},
 'mail-4':{p:1,h:'Hlavní nevýhoda POP3: poštu máš uloženou na jednom zařízení a ke schránce se připojí jen jeden klient. IMAP třídí a ukládá poštu na serveru.'},
+'mail-5':{p:1,h:'Řetězec pro písemku: doména z adresy → dotaz na <b>MX</b> → jméno serveru → dotaz na <b>A/AAAA</b> → spojení na TCP 25.'},
+'mail-8':{p:1,h:'Umět i převod: Base64 bere 3 bajty (24 b) a dělá z nich 4 znaky po 6 bitech, data narostou asi o třetinu. Quoted‑Printable zapíše bajt jako =XX.'},
 'mail-9':{p:1,h:'Vždy řekni <b>dosah</b>: TLS chrání jen jeden úsek a na serveru je zpráva čitelná. Celou cestu včetně uložení chrání jen PGP nebo S/MIME. <br><b>Upřesnění:</b> na přednášce zaznělo, že mezi servery se nešifruje. Dnes se tam běžně používá STARTTLS, není ale zaručený.'},
 'mail-10':{p:1,h:'SPF <b>nic nepodepisuje</b>, jen v DNS (TXT) říká, které servery smí posílat za doménu. DKIM je podpis odesílající domény v hlavičce, veřejný klíč je v DNS (TXT). Kontrolu dělá přijímající server.'},
 'ldap-1':{p:2,h:'Zaznělo jako příklad <b>ústní otázky</b>: popište LDAP – uspořádání, komunikaci, použití. Doplňující otázky: jak souvisí s jinými službami a kde se používá podobný formát (ASN.1/BER jako u SNMP). Pozor, „adresářová služba“ není souborový systém Unixu.'},
 'ldap-2':{p:2,h:'Součást příkladu ústní otázky. Zdůrazni rozdíl proti relační databázi: strom záznamů s atributy, žádné tabulky. Srovnej identifikaci: DN v LDAP, OID ve SNMP, doménové jméno v DNS.'},
-'ldap-5':{p:1,h:'Kostra: <b>bind → search → unbind</b>. Dál add, delete, modify, modify DN, compare. Příkazy odvodíš z toho, co má adresář umět.'},
+'ldap-3':{p:1,h:'Schéma určuje třídy, povinné a volitelné atributy, jejich typy a pravidla porovnávání. Třídy dědí, kořenem je <code>top</code>.'},
+'ldap-5':{p:1,h:'Kostra: <b>bind → search → unbind</b>. Dál add, delete, modify, modify DN, compare. Příkazy odvodíš z toho, co má adresář umět. Server omezuje počet vrácených výsledků, aby nešel stáhnout celý adresář.'},
 'ldap-6':{p:1,h:'Přes záznam <b>SRV</b> (ne TXT): <code>_ldap._tcp.domena</code> vrátí jméno serveru a port 389.'},
 'ldap-7':{p:1,h:'Stejné kódování BER (typ, délka, hodnota) jako SNMP. Na takové souvislosti se vyučující u ústní zkoušky ptá.'},
 'ldap-11':{p:1,h:'Postup z přednášky: server uživatele nejdřív vyhledá (search) a pak zkusí <b>bind</b> s jeho heslem. Když projde, je ověřený.'},
+'ldap-12':{p:1,h:'Řetězec: zařízení –(EAP)→ switch nebo přístupový bod –(RADIUS)→ RADIUS server –(LDAP)→ adresář. Po ověření následuje <b>autorizace</b>, např. zařazení do VLAN.'},
+'voip-2':{p:1,h:'Tři typy signalizace: <b>kontrolní</b> (zavěšeno, zvednuto, vyzvánění), <b>adresová</b> (volba čísla, pulsní nebo tónová) a <b>informační</b> (oznamovací tóny). U VoIP je všechny nahradí příkazy jednoho protokolu, SIP.'},
+'voip-3':{p:1,h:'Rozdíl, na který se ptal: když chybí pásmo, PSTN hovor <b>odmítne</b>. VoIP ho spojí, ale kvalita může být nepoužitelná. PSTN má pro hovor vyhrazených 64 kb/s a telefon napájí ústředna.'},
+'voip-4':{p:1,h:'Signalizace jde <b>přes ústředny</b>, hlas (RTP) většinou <b>přímo mezi telefony</b>. Telefon potřebuje i DHCP a DNS. Provozovatel veřejné služby musí podle přednášky ze zákona zajistit tísňová volání.'},
 'voip-5':{p:1,h:'Čísla k zapamatování: doporučené zpoždění <b>do 150 ms</b>, nad <b>400 ms</b> je hovor nepoužitelný. Ztracené pakety se znovu neposílají.'},
-'voip-6':{p:1,h:'Bez registrace můžeš volat, ale nikdo se nedovolá tobě. Lokalizační databáze spojuje user URI s device URI (IP a port).'},
-'voip-8':{p:1,h:'Při registraci se neposílá heslo, ale <b>hash</b>, tedy symetrická kryptografie se sdíleným heslem. INVITE se potvrzuje 200 OK a následně ACK.'},
-'voip-10':{p:1,h:'RTP běží nad UDP, ale je to aplikační protokol. Důležité položky: typ kodeku (payload type), sekvenční číslo, časová značka. Každý směr a každé médium má vlastní proud: hovor s videem = 4 proudy.'},
-'voip-14':{p:1,h:'Vysvětli čísla: pásmo 4 kHz → podle Shannona dvojnásobek, 8 kHz (vzorek každých 125 µs) × 8 b = 64 kb/s.'},
+'voip-6':{p:1,h:'Bez registrace můžeš volat, ale nikdo se nedovolá tobě. Lokalizační databáze spojuje user URI s device URI (IP a port). Uživatel vytáčí číslo, na SIP URI ho převede <b>ústředna</b>.'},
+'voip-7':{p:1,h:'Hledání cizí domény přes DNS: <b>NAPTR</b> (jaký protokol) → <b>SRV</b> (jméno serveru a port) → <b>A/AAAA</b> (IP adresa). Cílový server pak najde telefon v lokalizační databázi.'},
+'voip-8':{p:1,h:'Při registraci se neposílá heslo, ale <b>hash</b>, tedy symetrická kryptografie se sdíleným heslem. INVITE se potvrzuje 200 OK a následně ACK. SIP je textový protokol podobný HTTP. <b>CANCEL</b> ruší hovor, který ještě nikdo nezvedl, <b>BYE</b> ukončuje probíhající.'},
+'voip-10':{p:1,h:'RTP běží nad UDP, ale je to aplikační protokol. Důležité položky: typ kodeku (payload type), sekvenční číslo, časová značka. Každý směr a každé médium má vlastní proud: hovor s videem = 4 proudy. RTCP jen hlásí kvalitu, sám nic neřídí.'},
+'voip-11':{p:2,h:'U výkladu SDP padla poznámka, že se to bude <b>kreslit v písemce</b>. Umět nakreslit: INVITE nese v SDP adresu, port pro RTP a <b>seznam</b> kodeků, 200 OK nese <b>vybraný</b> kodek a port druhé strany. Bez společného kodeku hovor nevznikne.'},
+'voip-13':{p:1,h:'Komerční aplikace řeší stejné úkoly (registrace, lokalizace, sestavení hovoru), ale vlastními protokoly a centrálně u jedné firmy. SIP je distribuovaný, každá organizace může mít svou ústřednu.'},
+'voip-14':{p:1,h:'Vysvětli čísla: pásmo 4 kHz → podle Shannona dvojnásobek, 8 kHz (vzorek každých 125 µs) × 8 b = 64 kb/s. <b>Kódování není šifrování</b>: kdo zachytí RTP a zná kodek, hovor si přehraje.'},
 'voip-16':{p:2,h:'Počítáno na přednášce a 87 kb/s zmínil znovu, když mluvil o výpočtech u zkoušky. Postup: 64 kb/s = 8 kB/s; 50 paketů/s → 160 B hlasu; + 58 B režie = 218 B; × 8 × 50 = <b>87,2 kb/s</b> pro <b>jeden směr</b>. Kontrola: výsledek musí být vyšší než 64 kb/s. Nesčítej bity s bajty.'},
-'voip-17':{p:1,h:'SIP ani RTP samy nic nešifrují. SRTP funguje jen tehdy, když ho podporují <b>oba</b> telefony a vymění si klíče.'},
-'mgmt-4':{p:1,h:'Umět říct, kdy se která zpráva pošle: neběžící služba (port unreachable), chybějící cesta (network unreachable), TTL 0 (time exceeded, traceroute). Rizika: Redirect umožní man in the middle, ping sken sítě.'},
+'voip-17':{p:1,h:'SIP ani RTP samy nic nešifrují. SRTP funguje jen tehdy, když ho podporují <b>oba</b> telefony a vymění si klíče. Riziko z praxe: špatně nastavená ústředna dovolí volat i neregistrovaným a účet za prémiová čísla platí provozovatel. Další obrana: vlastní VLAN pro telefony a 802.1X.'},
+'mgmt-1':{p:1,h:'Samotný sběr dat není správa sítě. Data je třeba vyhodnocovat, porovnávat s běžným stavem a vědět <b>dřív než uživatel</b>, že něco nefunguje.'},
+'mgmt-2':{p:1,h:'Pět oblastí: chyby, konfigurace, účtování, výkon, bezpečnost. Model říká, <b>co</b> spravovat, ne jakým nástrojem. SNMP vychází z rámce OSI X.700 (CMIS/CMIP).'},
+'mgmt-3':{p:1,h:'<b>Pasivní NetFlow nerozliší</b>, jestli nikdo nekomunikuje, nebo zařízení spadlo. To ověří aktivní dotaz (ICMP, SNMP). Před nasazením spočítej objem dat, viz poslední otázka kapitoly NetFlow.'},
+'mgmt-4':{p:1,h:'Umět říct, kdy se která zpráva pošle: neběžící služba (port unreachable), chybějící cesta (network unreachable), TTL 0 (time exceeded, traceroute). Rizika: Redirect umožní man in the middle, ping sken sítě. ICMP je zapouzdřený přímo v IP (protokol 1). Hlavička: typ, kód, kontrolní součet; v těle bývá začátek zahozeného paketu.'},
 'mgmt-5':{p:2,h:'Vyučující výslovně řekl, že se na to může zeptat. Tři nezbytné funkce: náhrada ARP (NS/NA), náhrada IGMP (MLD), konfigurace adres (RS/RA) včetně detekce duplicit.'},
 'mgmt-6':{p:2,h:'Ukázková otázka k písemce: <b>architektura SNMP a přenosový protokol</b>. Ptá‑li se na protokol, musíš popsat i příkazy a formát. Upřesnění, na kterém trvá: SNMP sleduje <b>objekty</b>, ne „zařízení“.'},
-'mgmt-7':{p:1,h:'Databáze MIB <b>nemá historii</b>, drží jen aktuální hodnotu. Historii si musí ukládat NMS.'},
+'mgmt-7':{p:1,h:'Databáze MIB <b>nemá historii</b>, drží jen aktuální hodnotu. Historii si musí ukládat NMS. Objekt si představ jako <b>proměnnou</b>: identifikátor (OID), datový typ, hodnota.'},
 'mgmt-8':{p:1,h:'Rozliš standardní a proprietární MIB. MIB je jmenný prostor objektů, podobně jako strom jmen v DNS.'},
+'mgmt-9':{p:1,h:'<b>Counter</b> po dosažení maxima přeteče na nulu, <b>Gauge</b> na maximu zůstane. Čítač je absolutní, rychlost získáš jen z <b>rozdílu dvou čtení</b>.<br><b>Rozpor:</b> na přednášce zazněly typy obráceně. Správně je <code>SEQUENCE</code> skupina různých typů (řádek) a <code>SEQUENCE OF</code> seznam stejných (tabulka).'},
+'mgmt-10':{p:1,h:'Trojice typ – délka – hodnota (TLV). U složeného typu je hodnotou další TLV. Důvod: stanice mají různé procesory a různě ukládají čísla, podobně jako network byte order u socketů.'},
 'mgmt-11':{p:2,h:'Patří k ukázkové otázce na SNMP. Nejčastější zprávy: Get, GetNext, GetBulk, Response, Set, Trap. Zpráva = verze + community string + data (PDU), kódování BER.'},
-'mgmt-12':{p:1,h:'Community string ve v1 a v2c se posílá v otevřené podobě. Autentizaci a šifrování umí až v3.'},
-'mgmt-13':{p:1,h:'SNMP je aktivní: na co se nezeptám, to nevím. Trap to zrychlí, ale když spadne jediné rozhraní, nemá kudy odejít. Krátké špičky mezi dotazy neuvidíš.'},
-'mgmt-14':{p:1,h:'SNMP = stav uvnitř zařízení, NetFlow = provoz na lince. Z NetFlow nezjistíš vytížení procesoru, ze SNMP zase kdo s kým komunikoval.'},
-'netflow-1':{p:1,h:'Přímo řečeno, co si zapamatovat: <b>pětice</b> (zdrojová a cílová IP, zdrojový a cílový port, protokol), případně <b>sedmice</b> (+ rozhraní a ToS). Tok je jednosměrný, odpověď serveru je jiný tok.'},
-'netflow-2':{p:1,h:'Exportér vytváří záznamy a posílá je, <b>kolektor</b> je přijímá a ukládá. Data mezi nimi nese protokol NetFlow.'},
+'mgmt-12':{p:1,h:'Community string ve v1 a v2c se posílá v otevřené podobě. Autentizaci a šifrování umí až v3. Doplň i omezení přístupu: firewall jen pro adresu NMS, samostatná VLAN a zpřístupnit jen potřebnou část MIB.'},
+'mgmt-13':{p:1,h:'SNMP je aktivní: na co se nezeptám, to nevím. Trap to zrychlí, ale když spadne jediné rozhraní, nemá kudy odejít. Krátké špičky mezi dotazy neuvidíš. Běžný interval je asi 5 minut: kratší zatíží síť, delší zdrží informaci. SNMP jede nad UDP a ztracený Trap nikdo nezjistí, proto se kombinuje s pravidelnými dotazy.'},
+'mgmt-14':{p:1,h:'SNMP = stav uvnitř zařízení, NetFlow = provoz na lince. Z NetFlow nezjistíš vytížení procesoru, ze SNMP zase kdo s kým komunikoval. Vyučující výslovně chtěl, abys uměl vysvětlit, <b>čím se metody liší a proč se kombinují</b>.'},
+'netflow-1':{p:1,h:'Přímo řečeno, co si zapamatovat: <b>pětice</b> (zdrojová a cílová IP, zdrojový a cílový port, protokol), případně <b>sedmice</b> (+ rozhraní a ToS). Tok je jednosměrný, odpověď serveru je jiný tok. DNS dotaz a odpověď = <b>dva záznamy</b>. Druhý dotaz ze stejného portu nový záznam nevytvoří, jen zvýší počty paketů a bajtů. Tok na port 53 ještě neznamená, že jde o DNS, protože obsah nevidíš.'},
+'netflow-2':{p:1,h:'Exportér vytváří záznamy a posílá je, <b>kolektor</b> je přijímá a ukládá. Data mezi nimi nese protokol NetFlow. Exportérem může být směrovač, nebo samostatná sonda, na kterou se provoz kopíruje.'},
 'netflow-3':{p:1,h:'Kdy se záznam exportuje: konec TCP spojení (FIN, RST), neaktivní časovač, aktivní časovač, případně plná cache.'},
 'netflow-4':{p:1,h:'Vysvětli <b>důvod</b>: neaktivní časovač pozná konec toku u UDP, aktivní rozdělí dlouhý tok, aby ho kolektor viděl průběžně, a ne až po týdnu. Časté špatné zdůvodnění: dlouhý tok nezabírá v cache víc místa.'},
 'netflow-5':{p:1,h:'Vzorkování šetří hlavně směrovač. Podle přednášky 1:100 sníží zátěž zhruba o 50–70 %. Při pravidelném výběru můžou krátké toky uniknout, náhodný výběr to zmírní.'},
-'netflow-8':{p:1,h:'Podstata rozdílu: v5 má pevné položky, v9 a IPFIX používají <b>šablony</b> (jaké položky a jak dlouhé), takže jdou rozšiřovat.'},
-'log-1':{p:1,h:'Hlavní argument: každé zařízení hlásí událost podle svých hodin. Bez synchronizace nejdou události z různých zařízení seřadit.'},
-'log-2':{p:1,h:'Čas se nemění skokem, ale hodiny se postupně zrychlí nebo zpomalí. Skok do minulosti by rozbil programy, které měří trvání. Přesnost přes internet je v milisekundách.'},
+'netflow-6':{p:1,h:'Agregací <b>ztratíš detail</b>: když sečteš port 443, nepoznáš TCP od UDP (QUIC). Proto se agreguje a filtruje raději až na kolektoru, exportér má posílat všechno.'},
+'netflow-7':{p:1,h:'NetFlow ukládá <b>metadata, ne obsah</b>. Navštívenou stránku z něj nezjistíš, jen IP adresu. HTTP jméno nebo DNS dotaz umí jen rozšířené sondy.'},
+'netflow-8':{p:1,h:'Podstata rozdílu: v5 má pevné položky, v9 a IPFIX používají <b>šablony</b> (jaké položky a jak dlouhé), takže jdou rozšiřovat. Šablony se posílají opakovaně. Dokud kolektor šablonu nemá, nedokáže data rozluštit.'},
+'netflow-9':{p:1,h:'Data se ukládají do binárních souborů, ne do relační databáze: jen se přidávají, občas prohledají a po čase celá smažou. Provozní údaje se podle přednášky uchovávají <b>6 měsíců</b>.'},
+'netflow-10':{p:1,h:'I <b>počet záznamů v cache</b> je příznak: prudký nárůst znamená sken nebo DDoS s podvrženými adresami, protože každý paket SYN založí nový tok. Při NAT pomůže záznam o překladu adres, jinak vnitřní stanici nedohledáš.'},
+'log-1':{p:1,h:'Hlavní argument: každé zařízení hlásí událost podle svých hodin. Bez synchronizace nejdou události z různých zařízení seřadit. Konkrétní příklad: podle pořadí „otevřel se firewall“ a „přihlásil se uživatel“ poznáš správce od útočníka, stačí odchylka desítek sekund. Dále: platnost certifikátů a jednorázové kódy (TOTP, 30 s). Doporučení: systémové hodiny v <b>UTC</b>, převádět až při zobrazení.'},
+'log-2':{p:1,h:'Čas se nemění skokem, ale hodiny se postupně zrychlí nebo zpomalí. Skok do minulosti by rozbil programy, které měří trvání. Přesnost přes internet je v milisekundách. Dva servery nestačí, nepoznáš, který lže. Doporučují se <b>alespoň čtyři</b>. Vyšší stratum = horší přesnost.'},
 'log-3':{p:1,h:'Uveď <b>předpoklad symetrické cesty</b>. Když se cesta tam a zpět liší, posun vyjde nepřesně, protože se počítá s polovinou doby.'},
-'log-6':{p:1,h:'Výpočet PRI = facility × 8 + severity. Příklady z přednášky: 38 = 4·8+6 (auth, info), 46 = 5·8+6, 189 = 23·8+5 (local7, notice).'},
+'log-4':{p:1,h:'NTP jede nad UDP, takže jde podvrhnout zdrojovou adresu. Příkaz <code>monlist</code> vracel odpověď až zhruba <b>500× větší</b> než dotaz. Stejný princip mají útoky přes DNS.'},
+'log-5':{p:1,h:'Text zprávy <b>nemá pevnou strukturu</b>, každý výrobce hlásí stejnou událost jinak. Proto se logy na serveru převádějí na strukturované záznamy a obohacují, např. o zemi podle IP adresy.'},
+'log-6':{p:1,h:'Výpočet PRI = facility × 8 + severity. Příklady z přednášky: 38 = 4·8+6 (auth, info), 46 = 5·8+6, 189 = 23·8+5 (local7, notice). Starší formát času v Syslogu nemá <b>rok ani časovou zónu</b>, novější používá zápis podle RFC 3339.'},
 'log-7':{p:1,h:'Z kvízu: v logu <b>DHCP</b> je MAC a IP adresa, v logu <b>RADIUS</b> MAC a login, IP adresa ne. Spojením obou zjistíš, kdo měl jakou IP.'},
-'log-8':{p:1,h:'Typické použití, které chtěl slyšet: stahování a zálohování konfigurací síťových prvků.'},
-'log-9':{p:1,h:'Oblíbené srovnání, v souhrnné přednášce ho vyučující prošel celé: <b>SNMP → objekty</b> (stav zařízení), <b>NetFlow → záznamy</b> o tocích, <b>Syslog → události</b> aplikací a OS. U každého uveď příklad dat a jak se doplňují.'},
-'qos-2':{p:1,h:'Regulace rychlosti je jedna věc, prioritizace druhá. V praxi se kombinují: fronty určí pořadí, shaping nebo policing rychlost.'},
-'qos-3':{p:2,h:'Podle přednášky se příklad tohoto typu může objevit v písemce. Nauč se rychlost i zpoždění pro každý typ fronty. Názvosloví: rychlost <b>výstupní linky</b>. U nižších tříd prioritních front rychlost ani zpoždění <b>nelze určit</b>. Procvič na poslední otázce kapitoly.<br><b>Pozn.:</b> při plné frontě směrovač podle přednášky pošle ICMP. Zřejmě šlo o Source Quench, který je dnes zrušený.'},
+'log-8':{p:1,h:'Typické použití, které chtěl slyšet: stahování a zálohování konfigurací síťových prvků. Zálohy konfigurací se porovnávají den po dni, takže je vidět každá změna.'},
+'log-9':{p:1,h:'Oblíbené srovnání, v souhrnné přednášce ho vyučující prošel celé: <b>SNMP → objekty</b> (stav zařízení), <b>NetFlow → záznamy</b> o tocích, <b>Syslog → události</b> aplikací a OS. U každého uveď příklad dat a jak se doplňují. SNMP s dotazem jednou za 5 minut krátkou špičku zprůměruje nebo mine. Pokus o přihlášení přes SSH uvidíš jen v Syslogu.'},
+'qos-1':{p:1,h:'Bez nastavení QoS platí <b>best effort</b>. Parametry: pásmo, zpoždění, kolísání zpoždění, ztrátovost, dostupnost. Paket odchází ze stanice vždy <b>rychlostí rozhraní</b>, na zaplacenou rychlost ho omezí až zařízení poskytovatele.'},
+'qos-2':{p:1,h:'Regulace rychlosti je jedna věc, prioritizace druhá. V praxi se kombinují: fronty určí pořadí, shaping nebo policing rychlost. Na otázku „co je lepší“ neexistuje jedna odpověď: <b>shaping přidá zpoždění, policing ztráty</b>. Pro hlas je lepší zahodit než zdržet. Poskytovatel na vstupu značí a ořezává, na výstupu rozkládá.'},
+'qos-3':{p:2,h:'Podle přednášky se příklad tohoto typu může objevit v písemce. Nauč se rychlost i zpoždění pro každý typ fronty. Názvosloví: rychlost <b>výstupní linky</b>. U nižších tříd prioritních front rychlost ani zpoždění <b>nelze určit</b>. Procvič na předposlední otázce kapitoly.<br><b>Pozn.:</b> při plné frontě směrovač podle přednášky pošle ICMP. Zřejmě šlo o Source Quench, který je dnes zrušený. Fronty se uplatní <b>až při zaplnění hardwarové fronty</b>, jinak vše projde hned. FIFO navíc zachová pořadí paketů. Prioritní frontě se v praxi omezí podíl pásma, aby ostatní nevyhladověly.'},
 'qos-5':{p:1,h:'S frontou jde o shaping, s nulovou frontou o <b>policing</b>. Přesně tuhle úvahu na přednášce chtěl.'},
 'qos-7':{p:1,h:'Rozdíl proti tekoucímu vědru: zásobník si „pamatuje“ nevyužité pásmo, a proto povolí shluk do velikosti CBS. Dlouhodobě drží rychlost CIR.'},
-'qos-10':{p:1,h:'Omezení, která chtěl slyšet: režie domluvy předem, RSVP nemá autentizaci, takže jde zneužít, a proto se hodí jen do sítě <b>pod jednou správou</b>. Při změně cesty se musí rezervovat znovu.'},
+'qos-10':{p:1,h:'Omezení, která chtěl slyšet: režie domluvy předem, RSVP nemá autentizaci, takže jde zneužít, a proto se hodí jen do sítě <b>pod jednou správou</b>. Při změně cesty se musí rezervovat znovu. Tři třídy: garantovaná služba (zadává se rychlost a velikost shluku), řízená zátěž (jako v nevytížené síti) a best effort. Výhoda: přidělená rezervace platí až do konce přenosu.'},
 'qos-11':{p:1,h:'Rezervaci řídí <b>přijímající stanice</b> a posílá ji směrem ke zdroji. U více příjemců se požadavky cestou slučují.'},
-'qos-12':{p:2,h:'Padlo jako příklad otázky u zkoušky. Klíčová úvaha: klasifikuje a značí <b>hraniční směrovač</b>, protože stanice by si mohla dát lepší třídu sama. Vnitřní směrovače jen čtou značku. DSCP má 6 bitů, tedy až 64 tříd.'},
+'qos-12':{p:2,h:'Padlo jako příklad otázky u zkoušky. Klíčová úvaha: klasifikuje a značí <b>hraniční směrovač</b>, protože stanice by si mohla dát lepší třídu sama. Vnitřní směrovače jen čtou značku. DSCP má 6 bitů, tedy až 64 tříd. Třídy: <b>EF</b> (hlas, prioritní fronta), <b>AF1–AF4</b>, každá se třemi stupni zahazování (AF11 se zahazuje nejpozději z AF1x), <b>CS</b> a výchozí <b>BE</b>.'},
+'qos-13':{p:1,h:'Hlavní rozdíl: IntServ rezervuje <b>pro každý tok na každém směrovači</b> předem. DiffServ paket označí jednou na hranici a uvnitř se zachází jen s <b>třídami</b>. Oba fungují jen v síti pod jednou správou.'},
 'qos-14':{p:1,h:'Vzorec si umět odvodit: jak daleko je fronta mezi prahy. Zahazuje se náhodně a pravděpodobnost roste lineárně. Vyšší práh = méně ztrát, ale větší zpoždění.'},
 'qos-15':{p:1,h:'Typově stejný příklad se počítal na přednášce.'},
-'qos-16':{p:1,h:'Vyhladovění TCP: TCP při ztrátách zpomalí, UDP ne, a proto ho vytlačí. RED zpomalí jen některé toky, takže nezpomalí všechny najednou.'},
+'qos-16':{p:1,h:'Vyhladovění TCP: TCP při ztrátách zpomalí, UDP ne, a proto ho vytlačí. RED zpomalí jen některé toky, takže nezpomalí všechny najednou. Ztráty ovlivní i UDP aplikace, ale jen když na ně samy reagují, např. DNS dotaz zopakuje po vypršení času.'},
 'qos-17':{p:1,h:'Souvislost, kterou uveď: WRED využívá značky DiffServ (AFx1 až AFx3), méně důležitý provoz zahazuje dřív.'}
 };
-const ABBR=[['ARP','L2/L3','zjištění MAC z IPv4 adresy'],['NDP','ICMPv6','totéž pro IPv6, navíc hledání směrovače'],['SLAAC','ICMPv6','automatická konfigurace IPv6 adresy'],['ICMP','L3','chybové a diagnostické zprávy'],['IGMP / MLD','L3','členství v multicastových skupinách IPv4 / IPv6'],['PIM','L3','směrování multicastu mezi směrovači'],['OSPF, EIGRP','přímo nad IP','směrovací protokoly'],['RIP, BGP','aplikační','směrovací protokoly (UDP 520, TCP 179)'],['BPF','jádro OS','filtrování zachytávaných paketů'],['HMAC','–','hash se sdíleným klíčem: integrita a autentizace'],['PKI, CA','–','ověřování veřejných klíčů certifikáty'],['TLS','mezi L4 a L7','zabezpečení spojení aplikace'],['IPsec, AH, ESP','L3','zabezpečení IP paketů'],['SOA, NS, MX, SRV','DNS','typy záznamů'],['DNSSEC','DNS','podepsané záznamy, ZSK a KSK'],['DoH, DoT','aplikační','šifrované dotazy DNS'],['SMTP','aplikační, TCP 25','odesílání a předávání pošty'],['POP3, IMAP','aplikační, TCP 110, 143','čtení pošty'],['MIME','formát','přílohy a jiné než ASCII znaky v poště'],['SPF, DKIM, DMARC','DNS TXT','ochrana proti podvržené poště'],['LDAP','aplikační, TCP 389','adresářová služba'],['DN, DIT','LDAP','jméno záznamu, strom záznamů'],['RADIUS','aplikační, UDP 1812','autentizace a účtování přístupu'],['802.1X','L2','ověření při připojení k portu nebo Wi‑Fi'],['SIP','aplikační, 5060','signalizace hovorů'],['SDP','v těle SIP','domluva kodeků a portů'],['RTP, RTCP','aplikační nad UDP','přenos médií a zprávy o kvalitě'],['RTSP','aplikační, 554','ovládání streamu'],['MCU','H.323','spojování vícebodové videokonference'],['SNMP','aplikační, UDP 161/162','správa objektů na zařízeních'],['MIB, OID','SNMP','databáze objektů, identifikátor objektu'],['BER','kódování','typ–délka–hodnota, SNMP i LDAP'],['NetFlow, IPFIX','aplikační, UDP','záznamy o tocích'],['Syslog','aplikační, UDP 514','události aplikací a OS'],['NTP','aplikační, UDP 123','synchronizace času'],['TFTP','aplikační, UDP 69','jednoduchý přenos konfigurací'],['SLA','smlouva','parametry služby'],['CIR, CBS, PIR','QoS','průměrná rychlost, velikost shluku, špička'],['RSVP','nad IP','rezervace zdrojů, IntServ'],['DSCP, PHB','hlavička IP','značka třídy a chování směrovače, DiffServ'],['RED, WRED','fronty','předcházení zahlcení']];
+const ABBR=[["ARP","L2/L3","zjištění MAC z IPv4 adresy"],["NDP","ICMPv6","totéž pro IPv6, navíc hledání směrovače"],["SLAAC","ICMPv6","automatická konfigurace IPv6 adresy"],["ICMP","L3","chybové a diagnostické zprávy"],["IGMP / MLD","L3","členství v multicastových skupinách IPv4 / IPv6"],["PIM","L3","směrování multicastu mezi směrovači"],["OSPF, EIGRP","přímo nad IP","směrovací protokoly"],["RIP, BGP","aplikační","směrovací protokoly (UDP 520, TCP 179)"],["BPF","jádro OS","filtrování zachytávaných paketů"],["HMAC","–","hash se sdíleným klíčem: integrita a autentizace"],["PKI, CA","–","ověřování veřejných klíčů certifikáty"],["TLS","mezi L4 a L7","zabezpečení spojení aplikace"],["IPsec, AH, ESP","L3","zabezpečení IP paketů"],["SOA, NS, MX, SRV","DNS","typy záznamů"],["DNSSEC","DNS","podepsané záznamy, ZSK a KSK"],["DoH, DoT","aplikační","šifrované dotazy DNS"],["SMTP","aplikační, TCP 25","odesílání a předávání pošty"],["POP3, IMAP","aplikační, TCP 110, 143","čtení pošty"],["MIME","formát","přílohy a jiné než ASCII znaky v poště"],["SPF, DKIM, DMARC","DNS TXT","ochrana proti podvržené poště"],["LDAP","aplikační, TCP 389","adresářová služba"],["DN, DIT","LDAP","jméno záznamu, strom záznamů"],["RADIUS","aplikační, UDP 1812","autentizace a účtování přístupu"],["802.1X","L2","ověření při připojení k portu nebo Wi‑Fi"],["SIP","aplikační, 5060","signalizace hovorů"],["SDP","v těle SIP","domluva kodeků a portů"],["RTP, RTCP","aplikační nad UDP","přenos médií a zprávy o kvalitě"],["RTSP","aplikační, 554","ovládání streamu"],["MCU","H.323","spojování vícebodové videokonference"],["SNMP","aplikační, UDP 161/162","správa objektů na zařízeních"],["MIB, OID","SNMP","databáze objektů, identifikátor objektu"],["BER","kódování","typ–délka–hodnota, SNMP i LDAP"],["NetFlow, IPFIX","aplikační, UDP","záznamy o tocích"],["Syslog","aplikační, UDP 514","události aplikací a OS"],["NTP","aplikační, UDP 123","synchronizace času"],["TFTP","aplikační, UDP 69","jednoduchý přenos konfigurací"],["SLA","smlouva","parametry služby"],["CIR, CBS, PIR","QoS","průměrná rychlost, velikost shluku, špička"],["RSVP","nad IP","rezervace zdrojů, IntServ"],["DSCP, PHB","hlavička IP","značka třídy a chování směrovače, DiffServ"],["RED, WRED","fronty","předcházení zahlcení"],["SRTP","aplikační nad UDP","šifrované RTP"],["NAPTR","DNS","jaký protokol služba používá, dál se ptáš na SRV"],["FCAPS","model správy","chyby, konfigurace, účtování, výkon, bezpečnost"],["SMI, ASN.1","SNMP","jazyk pro popis objektů"],["EF, AF, BE","DiffServ","třídy provozu"],["PoE","L1","napájení telefonu po Ethernetu"]];
 
 </script>
 
